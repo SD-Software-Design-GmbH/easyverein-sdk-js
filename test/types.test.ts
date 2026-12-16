@@ -21,6 +21,21 @@ it('derives the result from the selected fields', () => {
   expectTypeOf<Row['member_groups'][number]['member_group']['name']>().toEqualTypeOf<string>();
 });
 
+it('keeps relations that can be empty', () => {
+  const selected = () => client.get('contact-details', 1, { fields: [{ member: ['membership_number'] }] });
+
+  type Related = Awaited<ReturnType<typeof selected>>['member'];
+
+  expectTypeOf<Extract<Related, null>>().toEqualTypeOf<null>();
+  expectTypeOf<NonNullable<Related>['membership_number']>().toEqualTypeOf<string>();
+});
+
+it('allows any field for endpoints without a known answer', () => {
+  const selected = () => client.list('location', { fields: ['id', { calendar: ['name'] }] });
+
+  expectTypeOf<Awaited<ReturnType<typeof selected>>[number]['id']>().toEqualTypeOf<number>();
+});
+
 it('returns relations as links without a selection', () => {
   const plain = () => client.get('member', 1);
 
@@ -37,6 +52,18 @@ it('rejects unknown resources, filters and fields of the request body', () => {
     void client.list('member', { filter: { isApplication: true } });
     // @ts-expect-error
     void client.create('member', { contact_details: 1 });
+    // @ts-expect-error
+    void client.list('member', { fields: ['membership_nummer'] });
+    // @ts-expect-error
+    void client.list('member', { fields: [{ contact_details: ['nam'] }] });
+    // @ts-expect-error
+    void client.list('member', { fields: [{ membership_number: ['name'] }] });
+    // @ts-expect-error
+    void client.restore('invoice-item', 1);
+    void client.get('member', 1).then((contact) => {
+      // @ts-expect-error
+      return client.invoices.create({ kind: 'revenue', contact, description: '', items: [] });
+    });
   };
 
   expectTypeOf(invalid).toBeFunction();

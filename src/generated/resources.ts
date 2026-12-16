@@ -4,12 +4,13 @@ export interface Resources {
     filter: {};
     create: {};
     update: {};
+    restorable: true;
   };
   'anniversary-mailing': {
     filter: {};
     create: {
       /** Art Des Jahrestags */
-      anniversary_kind?: number | null;
+      anniversary_kind?: number | string | null;
       /** Jubiläumsjahre */
       anniversary_years?: string | null;
       /** Anhänge */
@@ -22,7 +23,7 @@ export interface Resources {
     };
     update: {
       /** Art Des Jahrestags */
-      anniversary_kind?: number | null;
+      anniversary_kind?: number | string | null;
       /** Jubiläumsjahre */
       anniversary_years?: string | null;
       /** Anhänge */
@@ -33,6 +34,7 @@ export interface Resources {
       /** Betreff */
       subject?: string | null;
     };
+    restorable: true;
   };
   'application-form': {
     filter: {
@@ -83,6 +85,7 @@ export interface Resources {
       show_in_select?: boolean | null;
       title?: string | null;
     };
+    restorable: true;
   };
   'application-form-element': {
     filter: {
@@ -120,20 +123,21 @@ export interface Resources {
     };
     create: {
       /** Nutzergruppenreferenzen */
-      allowed_member_groups?: Array<number> | null;
+      allowed_member_groups?: Array<number | string> | null;
       /** Diese Zustimmung Ist Das Sepa-Mandat */
       is_sepa_mandate?: boolean | null;
       /** Anzahl Der Gruppen */
-      max_member_group_count?: number | null;
+      max_member_group_count?: number | string | null;
     };
     update: {
       /** Nutzergruppenreferenzen */
-      allowed_member_groups?: Array<number> | null;
+      allowed_member_groups?: Array<number | string> | null;
       /** Diese Zustimmung Ist Das Sepa-Mandat */
       is_sepa_mandate?: boolean | null;
       /** Anzahl Der Gruppen */
-      max_member_group_count?: number | null;
+      max_member_group_count?: number | string | null;
     };
+    restorable: true;
   };
   'article-object': {
     filter: {
@@ -177,7 +181,7 @@ export interface Resources {
     };
     create: {
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Kostenstelle */
       cost_centre?: string | null;
       /** Erstellt Am */
@@ -195,32 +199,32 @@ export interface Resources {
       /** Ort */
       location_name?: string | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       name?: string | null;
       /** Verein */
-      org?: number | null;
+      org?: number | string | null;
       /** Bild */
       picture?: string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Einkaufspreis */
-      purchase_price?: number | null;
+      purchase_price?: number | string | null;
       /** Reservierte Stückzahl */
-      reserved_pieces?: number | null;
+      reserved_pieces?: number | string | null;
       /** Verkaufspreis */
-      selling_price?: number | null;
+      selling_price?: number | string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuersatz */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Aktualisiert Am */
       updated_at?: string | null;
     };
     update: {
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Kostenstelle */
       cost_centre?: string | null;
       /** Erstellt Am */
@@ -238,29 +242,30 @@ export interface Resources {
       /** Ort */
       location_name?: string | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       name?: string | null;
       /** Verein */
-      org?: number | null;
+      org?: number | string | null;
       /** Bild */
       picture?: string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Einkaufspreis */
-      purchase_price?: number | null;
+      purchase_price?: number | string | null;
       /** Reservierte Stückzahl */
-      reserved_pieces?: number | null;
+      reserved_pieces?: number | string | null;
       /** Verkaufspreis */
-      selling_price?: number | null;
+      selling_price?: number | string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuersatz */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Aktualisiert Am */
       updated_at?: string | null;
     };
+    restorable: true;
   };
   'bank-account': {
     filter: {
@@ -304,26 +309,26 @@ export interface Resources {
       /** Name Der Bank */
       bank_name?: string | null;
       bic?: string | null;
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Farbe */
       color?: string | null;
       /** Startsaldo Bei Import Berechnen */
       compute_startsaldo_on_import?: boolean | null;
       /** Kreditor Zu Bankgebühren Aus Rücklastschriften */
-      creditor_address?: number | null;
+      creditor_address?: number | string | null;
       iban?: string | null;
-      import_saldo?: number | null;
+      import_saldo?: number | string | null;
       /** Datum Des Letzten Online Banking Imports */
       last_imported_date?: string | null;
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Kürzel */
       short?: string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Startkapital */
-      startsaldo?: number | null;
+      startsaldo?: number | string | null;
     };
     update: {
       /** Kontoinhaber */
@@ -331,27 +336,28 @@ export interface Resources {
       /** Name Der Bank */
       bank_name?: string | null;
       bic?: string | null;
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Farbe */
       color?: string | null;
       /** Startsaldo Bei Import Berechnen */
       compute_startsaldo_on_import?: boolean | null;
       /** Kreditor Zu Bankgebühren Aus Rücklastschriften */
-      creditor_address?: number | null;
+      creditor_address?: number | string | null;
       iban?: string | null;
-      import_saldo?: number | null;
+      import_saldo?: number | string | null;
       /** Datum Des Letzten Online Banking Imports */
       last_imported_date?: string | null;
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Kürzel */
       short?: string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Startkapital */
-      startsaldo?: number | null;
+      startsaldo?: number | string | null;
     };
+    restorable: true;
   };
   'billing-account': {
     filter: {
@@ -368,18 +374,19 @@ export interface Resources {
     };
     create: {
       /** Standardsphäre */
-      default_sphere?: number | null;
+      default_sphere?: number | string | null;
       exclude_in_eur?: boolean | null;
       name?: string | null;
-      number?: number | null;
+      number?: number | string | null;
     };
     update: {
       /** Standardsphäre */
-      default_sphere?: number | null;
+      default_sphere?: number | string | null;
       exclude_in_eur?: boolean | null;
       name?: string | null;
-      number?: number | null;
+      number?: number | string | null;
     };
+    restorable: true;
   };
   'blog-article': {
     filter: {
@@ -410,6 +417,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'blog-category': {
     filter: {
@@ -433,6 +441,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   booking: {
     filter: {
@@ -491,9 +500,9 @@ export interface Resources {
     };
     create: {
       /** Preis */
-      amount?: number | null;
+      amount?: number | string | null;
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Transaktionsnummer */
       billing_id?: string | null;
       /** Bic Des Gegenkontos */
@@ -505,19 +514,19 @@ export interface Resources {
       /** Zahlungszweck */
       description?: string | null;
       /** Differenz */
-      payment_difference?: number | null;
+      payment_difference?: number | string | null;
       /** Empfänger */
       receiver?: string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Ist Buchung Einer Twingle Spende */
       twingle_donation?: boolean | null;
     };
     update: {
       /** Preis */
-      amount?: number | null;
+      amount?: number | string | null;
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Transaktionsnummer */
       billing_id?: string | null;
       /** Bic Des Gegenkontos */
@@ -529,14 +538,15 @@ export interface Resources {
       /** Zahlungszweck */
       description?: string | null;
       /** Differenz */
-      payment_difference?: number | null;
+      payment_difference?: number | string | null;
       /** Empfänger */
       receiver?: string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Ist Buchung Einer Twingle Spende */
       twingle_donation?: boolean | null;
     };
+    restorable: true;
   };
   'booking-project': {
     filter: {
@@ -568,7 +578,7 @@ export interface Resources {
       updated_at__ne?: string | Date;
     };
     create: {
-      budget?: number | null;
+      budget?: number | string | null;
       /** Farbe */
       color?: string | null;
       completed?: boolean | null;
@@ -578,7 +588,7 @@ export interface Resources {
       short?: string | null;
     };
     update: {
-      budget?: number | null;
+      budget?: number | string | null;
       /** Farbe */
       color?: string | null;
       completed?: boolean | null;
@@ -587,6 +597,7 @@ export interface Resources {
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   calendar: {
     filter: {
@@ -623,7 +634,7 @@ export interface Resources {
       updated_at__ne?: string | Date;
     };
     create: {
-      allowed_groups?: Array<number> | null;
+      allowed_groups?: Array<number | string> | null;
       /** Import-Url */
       calendar_import_url?: string | null;
       /** Farbe */
@@ -635,7 +646,7 @@ export interface Resources {
       short?: string | null;
     };
     update: {
-      allowed_groups?: Array<number> | null;
+      allowed_groups?: Array<number | string> | null;
       /** Import-Url */
       calendar_import_url?: string | null;
       /** Farbe */
@@ -646,6 +657,7 @@ export interface Resources {
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   'chairman-level': {
     filter: {};
@@ -707,6 +719,7 @@ export interface Resources {
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   'chairman-note': {
     filter: {
@@ -736,8 +749,9 @@ export interface Resources {
       updated_at__lte?: string | Date;
       updated_at__ne?: string | Date;
     };
-    create: { parent?: number | null; text?: string | null };
-    update: { parent?: number | null; text?: string | null };
+    create: { parent?: number | string | null; text?: string | null };
+    update: { parent?: number | string | null; text?: string | null };
+    restorable: true;
   };
   'chairman-tutorial': {
     filter: {};
@@ -785,6 +799,7 @@ export interface Resources {
       /** Aktualisiert Am */
       updated_at?: string | null;
     };
+    restorable: true;
   };
   changelog: {
     filter: {
@@ -819,16 +834,19 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'chat-settings': {
     filter: {};
     create: never;
     update: Record<string, unknown>;
+    restorable: true;
   };
   'community-function-feedback': {
     filter: {};
     create: {};
     update: never;
+    restorable: true;
   };
   'contact-details': {
     filter: {
@@ -906,7 +924,7 @@ export interface Resources {
       /** Adresszusatz */
       address_suffix?: string | null;
       /** Guthaben */
-      balance?: number | null;
+      balance?: number | string | null;
       /** Abweichender Bankkontoinhaber */
       bank_account_owner?: string | null;
       bic?: string | null;
@@ -964,13 +982,13 @@ export interface Resources {
       country?: string | null;
       /** Ländercode */
       country_code?: string | null;
-      custom_payment_method?: number | null;
+      custom_payment_method?: number | string | null;
       /** Geburtsdatum */
       date_of_birth?: string | null;
       /** Datev-Debitorennummer */
-      datev_account_number?: number | null;
+      datev_account_number?: number | string | null;
       /** Datev-Kreditorennummer */
-      datev_creditor_number?: number | null;
+      datev_creditor_number?: number | string | null;
       /** Nachname */
       family_name?: string | null;
       /** Vorname */
@@ -983,17 +1001,17 @@ export interface Resources {
       /** Gehört Die Adresse Zu Einer Firma? */
       is_company?: boolean | null;
       /** Zahlungsmethode */
-      method_of_payment?: number | null;
+      method_of_payment?: number | string | null;
       /** Zahlungsmethode */
-      method_of_payment_name?: number | null;
+      method_of_payment_name?: number | string | null;
       /** Mobile Telefonnummer */
       mobile_phone?: string | null;
       /** Titel */
       name_affix?: string | null;
       /** Bevorzugte Kommunikation */
-      preferred_communication_way?: number | null;
+      preferred_communication_way?: number | string | null;
       /** Primäre E-Mail-Adresse */
-      preferred_email_field?: number | null;
+      preferred_email_field?: number | string | null;
       /** Private E-Mail-Adresse */
       private_email?: string | null;
       /** Private Telefonnummer */
@@ -1021,7 +1039,7 @@ export interface Resources {
       /** Adresszusatz */
       address_suffix?: string | null;
       /** Guthaben */
-      balance?: number | null;
+      balance?: number | string | null;
       /** Abweichender Bankkontoinhaber */
       bank_account_owner?: string | null;
       bic?: string | null;
@@ -1079,13 +1097,13 @@ export interface Resources {
       country?: string | null;
       /** Ländercode */
       country_code?: string | null;
-      custom_payment_method?: number | null;
+      custom_payment_method?: number | string | null;
       /** Geburtsdatum */
       date_of_birth?: string | null;
       /** Datev-Debitorennummer */
-      datev_account_number?: number | null;
+      datev_account_number?: number | string | null;
       /** Datev-Kreditorennummer */
-      datev_creditor_number?: number | null;
+      datev_creditor_number?: number | string | null;
       /** Nachname */
       family_name?: string | null;
       /** Vorname */
@@ -1098,17 +1116,17 @@ export interface Resources {
       /** Gehört Die Adresse Zu Einer Firma? */
       is_company?: boolean | null;
       /** Zahlungsmethode */
-      method_of_payment?: number | null;
+      method_of_payment?: number | string | null;
       /** Zahlungsmethode */
-      method_of_payment_name?: number | null;
+      method_of_payment_name?: number | string | null;
       /** Mobile Telefonnummer */
       mobile_phone?: string | null;
       /** Titel */
       name_affix?: string | null;
       /** Bevorzugte Kommunikation */
-      preferred_communication_way?: number | null;
+      preferred_communication_way?: number | string | null;
       /** Primäre E-Mail-Adresse */
-      preferred_email_field?: number | null;
+      preferred_email_field?: number | string | null;
       /** Private E-Mail-Adresse */
       private_email?: string | null;
       /** Private Telefonnummer */
@@ -1130,6 +1148,7 @@ export interface Resources {
       /** Postleitzahl */
       zip?: string | null;
     };
+    restorable: true;
   };
   'contact-details-change-request': {
     filter: {
@@ -1161,24 +1180,25 @@ export interface Resources {
     };
     create: {
       /** Adresse */
-      address?: number | null;
+      address?: number | string | null;
       /** Feldname */
       field_name?: string | null;
       /** Angefragter Wert */
       field_value?: string | null;
       /** Anfragendes Mitglied */
-      requesting_user?: number | null;
+      requesting_user?: number | string | null;
     };
     update: {
       /** Adresse */
-      address?: number | null;
+      address?: number | string | null;
       /** Feldname */
       field_name?: string | null;
       /** Angefragter Wert */
       field_value?: string | null;
       /** Anfragendes Mitglied */
-      requesting_user?: number | null;
+      requesting_user?: number | string | null;
     };
+    restorable: true;
   };
   'contact-details-custom-field-assignment': {
     filter: {
@@ -1217,23 +1237,24 @@ export interface Resources {
       value__ne?: string | number;
     };
     create: {
-      address_object: number;
+      address_object: number | string;
       /** Gruppe */
-      custom_field: number;
+      custom_field: number | string;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
     update: {
-      address_object?: number | null;
+      address_object?: number | string | null;
       /** Gruppe */
-      custom_field?: number | null;
+      custom_field?: number | string | null;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
+    restorable: true;
   };
   'contact-details-group': {
     filter: {
@@ -1267,7 +1288,7 @@ export interface Resources {
       color?: string | null;
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Kürzel */
       short?: string | null;
     };
@@ -1276,10 +1297,11 @@ export interface Resources {
       color?: string | null;
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   'contact-details-log': {
     filter: {
@@ -1320,7 +1342,7 @@ export interface Resources {
     };
     create: {
       /** Ersteller */
-      creator?: number | null;
+      creator?: number | string | null;
       /** Erstellername */
       creator_name?: string | null;
       /** Datum Und Uhrzeit */
@@ -1329,7 +1351,7 @@ export interface Resources {
       description?: string | null;
       /** Typ */
       kind?: string | null;
-      related_address?: number | null;
+      related_address?: number | string | null;
       /** Verwandte Datei */
       related_file?: string | null;
       /** Mitgliedersichtbarkeit */
@@ -1337,7 +1359,7 @@ export interface Resources {
     };
     update: {
       /** Ersteller */
-      creator?: number | null;
+      creator?: number | string | null;
       /** Erstellername */
       creator_name?: string | null;
       /** Datum Und Uhrzeit */
@@ -1346,12 +1368,13 @@ export interface Resources {
       description?: string | null;
       /** Typ */
       kind?: string | null;
-      related_address?: number | null;
+      related_address?: number | string | null;
       /** Verwandte Datei */
       related_file?: string | null;
       /** Mitgliedersichtbarkeit */
       shared?: boolean | null;
     };
+    restorable: true;
   };
   'custom-field': {
     filter: {
@@ -1388,7 +1411,7 @@ export interface Resources {
     };
     create: {
       additional?: string | null;
-      collection?: number | null;
+      collection?: number | string | null;
       /** Farbe */
       color?: string | null;
       /** Beschreibung */
@@ -1404,7 +1427,7 @@ export interface Resources {
       name?: string | null;
       /** Braucht Admingenehmigung */
       needs_admin_approval?: boolean | null;
-      position?: number | null;
+      position?: number | string | null;
       /** Art Des Feldes */
       settings_type?: string | null;
       /** Kürzel */
@@ -1412,7 +1435,7 @@ export interface Resources {
     };
     update: {
       additional?: string | null;
-      collection?: number | null;
+      collection?: number | string | null;
       /** Farbe */
       color?: string | null;
       /** Beschreibung */
@@ -1428,12 +1451,13 @@ export interface Resources {
       name?: string | null;
       /** Braucht Admingenehmigung */
       needs_admin_approval?: boolean | null;
-      position?: number | null;
+      position?: number | string | null;
       /** Art Des Feldes */
       settings_type?: string | null;
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   'custom-field-collection': {
     filter: {
@@ -1463,15 +1487,16 @@ export interface Resources {
     create: {
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
-      position?: number | null;
+      order_sequence?: number | string | null;
+      position?: number | string | null;
     };
     update: {
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
-      position?: number | null;
+      order_sequence?: number | string | null;
+      position?: number | string | null;
     };
+    restorable: true;
   };
   'custom-filter': {
     filter: {
@@ -1512,6 +1537,7 @@ export interface Resources {
       /** Aktualisiert Am */
       updated_at?: string | null;
     };
+    restorable: true;
   };
   'custom-tax-rate': {
     filter: {
@@ -1545,16 +1571,17 @@ export interface Resources {
     };
     create: {
       /** Steuersatz */
-      custom_tax_rate?: number | null;
+      custom_tax_rate?: number | string | null;
       /** Bezeichnung */
       tax_name?: string | null;
     };
     update: {
       /** Steuersatz */
-      custom_tax_rate?: number | null;
+      custom_tax_rate?: number | string | null;
       /** Bezeichnung */
       tax_name?: string | null;
     };
+    restorable: true;
   };
   'debit-order': {
     filter: {
@@ -1585,6 +1612,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'document-template': {
     filter: {
@@ -1614,11 +1642,13 @@ export interface Resources {
     };
     create: Record<string, unknown>;
     update: Record<string, unknown>;
+    restorable: true;
   };
   'document-template-settings': {
     filter: {};
     create: never;
     update: Record<string, unknown>;
+    restorable: true;
   };
   'dosb-sport': {
     filter: {
@@ -1657,6 +1687,7 @@ export interface Resources {
       /** Titel */
       title?: string | null;
     };
+    restorable: false;
   };
   'email-log': {
     filter: {
@@ -1681,6 +1712,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'email-recipient': {
     filter: {
@@ -1702,6 +1734,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   event: {
     filter: {
@@ -1764,7 +1797,7 @@ export interface Resources {
     };
     create: {
       /** Zugangsstatus */
-      access?: number | null;
+      access?: number | string | null;
       /** Geht Die Veranstaltung Den Ganzen Tag? */
       all_day?: boolean | null;
       /** Auswahl Mehrerer Preisgruppen Pro Teilnahme Erlauben */
@@ -1774,9 +1807,9 @@ export interface Resources {
       /** Termin Wurde Abgesagt */
       canceled?: boolean | null;
       /** Emailbenachrichtigungen */
-      confirmation_to_addresses?: Array<number> | null;
+      confirmation_to_addresses?: Array<number | string> | null;
       /** Ersteller Des Termins */
-      creator?: number | null;
+      creator?: number | string | null;
       /** Beschreibung */
       description?: string | null;
       /** Endtermin */
@@ -1790,18 +1823,18 @@ export interface Resources {
       /** Termin Ist Eine Reservierung Für Einen Ort */
       is_reservation?: boolean | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       /** Maximalanzahl Der Teilnehmer */
-      max_participators?: number | null;
+      max_participators?: number | string | null;
       /** Mindestanzahl Der Teilnehmer */
-      min_participators?: number | null;
+      min_participators?: number | string | null;
       name?: string | null;
       /** Interne Notizen */
       note?: string | null;
       /** Vorwort */
       prologue?: string | null;
       /** Verlinkter Termin Zu Einer Reservierung */
-      reservation_parent_event?: number | null;
+      reservation_parent_event?: number | string | null;
       /** Bei Einer Neuen Anmeldung Eine Benachrichtigung An Die E-Mailadresse Des Vereins Senden */
       send_mail_check?: boolean | null;
       /** Soll Der Mitgliedsbereich Gezeigt Werden? */
@@ -1813,7 +1846,7 @@ export interface Resources {
     };
     update: {
       /** Zugangsstatus */
-      access?: number | null;
+      access?: number | string | null;
       /** Geht Die Veranstaltung Den Ganzen Tag? */
       all_day?: boolean | null;
       /** Auswahl Mehrerer Preisgruppen Pro Teilnahme Erlauben */
@@ -1823,9 +1856,9 @@ export interface Resources {
       /** Termin Wurde Abgesagt */
       canceled?: boolean | null;
       /** Emailbenachrichtigungen */
-      confirmation_to_addresses?: Array<number> | null;
+      confirmation_to_addresses?: Array<number | string> | null;
       /** Ersteller Des Termins */
-      creator?: number | null;
+      creator?: number | string | null;
       /** Beschreibung */
       description?: string | null;
       /** Endtermin */
@@ -1839,18 +1872,18 @@ export interface Resources {
       /** Termin Ist Eine Reservierung Für Einen Ort */
       is_reservation?: boolean | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       /** Maximalanzahl Der Teilnehmer */
-      max_participators?: number | null;
+      max_participators?: number | string | null;
       /** Mindestanzahl Der Teilnehmer */
-      min_participators?: number | null;
+      min_participators?: number | string | null;
       name?: string | null;
       /** Interne Notizen */
       note?: string | null;
       /** Vorwort */
       prologue?: string | null;
       /** Verlinkter Termin Zu Einer Reservierung */
-      reservation_parent_event?: number | null;
+      reservation_parent_event?: number | string | null;
       /** Bei Einer Neuen Anmeldung Eine Benachrichtigung An Die E-Mailadresse Des Vereins Senden */
       send_mail_check?: boolean | null;
       /** Soll Der Mitgliedsbereich Gezeigt Werden? */
@@ -1860,6 +1893,7 @@ export interface Resources {
       /** Starttermin Für Die Teilnahme */
       start_participation?: string | null;
     };
+    restorable: true;
   };
   'event-custom-field-assignment': {
     filter: {
@@ -1899,22 +1933,23 @@ export interface Resources {
     };
     create: {
       /** Gruppe */
-      custom_field?: number | null;
-      event_object?: number | null;
+      custom_field?: number | string | null;
+      event_object?: number | string | null;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
     update: {
       /** Gruppe */
-      custom_field?: number | null;
-      event_object?: number | null;
+      custom_field?: number | string | null;
+      event_object?: number | string | null;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
+    restorable: true;
   };
   'feature-request': {
     filter: {
@@ -1939,6 +1974,7 @@ export interface Resources {
     };
     create: {};
     update: never;
+    restorable: true;
   };
   feedback: {
     filter: {
@@ -1965,6 +2001,7 @@ export interface Resources {
       question_type?: string | null;
     };
     update: never;
+    restorable: true;
   };
   'file-system-path': {
     filter: {
@@ -1989,7 +2026,7 @@ export interface Resources {
     };
     create: {
       /** Mitgliedsgruppen */
-      member_groups?: Array<number> | null;
+      member_groups?: Array<number | string> | null;
       /** Pfad */
       path?: string | null;
       /** Name Des Speichers */
@@ -1997,12 +2034,13 @@ export interface Resources {
     };
     update: {
       /** Mitgliedsgruppen */
-      member_groups?: Array<number> | null;
+      member_groups?: Array<number | string> | null;
       /** Pfad */
       path?: string | null;
       /** Name Des Speichers */
       related_file_storage?: string | null;
     };
+    restorable: true;
   };
   'former-member-data': {
     filter: {
@@ -2044,7 +2082,7 @@ export interface Resources {
     create: never;
     update: {
       /** Kontaktdaten */
-      contact_details?: number | null;
+      contact_details?: number | string | null;
       /** Mitgliedschaftsantrag */
       declaration_of_application?: string | null;
       /** Einwilligungserklärung */
@@ -2058,8 +2096,9 @@ export interface Resources {
       /** Kündigungsdatum */
       resignation_notice_date?: string | null;
       /** Austrittsgrund */
-      resignation_reason?: number | null;
+      resignation_reason?: number | string | null;
     };
+    restorable: true;
   };
   forum: {
     filter: {
@@ -2084,6 +2123,7 @@ export interface Resources {
     };
     create: {};
     update: {};
+    restorable: false;
   };
   interval: {
     filter: {
@@ -2123,7 +2163,7 @@ export interface Resources {
       /** Position Des Wochentags Im Monat */
       month_week_ordinals?: string | null;
       /** Wiederholen Alle */
-      repeat_cycle?: number | null;
+      repeat_cycle?: number | string | null;
       /** Wiederholen Alle */
       repeat_unit?: string | null;
       /** Samstag */
@@ -2149,7 +2189,7 @@ export interface Resources {
       /** Position Des Wochentags Im Monat */
       month_week_ordinals?: string | null;
       /** Wiederholen Alle */
-      repeat_cycle?: number | null;
+      repeat_cycle?: number | string | null;
       /** Wiederholen Alle */
       repeat_unit?: string | null;
       /** Samstag */
@@ -2163,6 +2203,7 @@ export interface Resources {
       /** Mittwoch */
       wednesday?: boolean | null;
     };
+    restorable: true;
   };
   'inventory-object': {
     filter: {
@@ -2212,18 +2253,18 @@ export interface Resources {
       /** Soll Das Ausleihen Möglich Sein? */
       lending_available?: boolean | null;
       /** Verwalter */
-      lending_responsible?: number | null;
+      lending_responsible?: number | string | null;
       /** Ort */
       location_name?: string | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       name?: string | null;
       /** Bild */
       picture?: string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Einkaufspreis */
-      price?: number | null;
+      price?: number | string | null;
       /** Kaufdatum */
       purchase_date?: string | null;
     };
@@ -2235,21 +2276,22 @@ export interface Resources {
       /** Soll Das Ausleihen Möglich Sein? */
       lending_available?: boolean | null;
       /** Verwalter */
-      lending_responsible?: number | null;
+      lending_responsible?: number | string | null;
       /** Ort */
       location_name?: string | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       name?: string | null;
       /** Bild */
       picture?: string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Einkaufspreis */
-      price?: number | null;
+      price?: number | string | null;
       /** Kaufdatum */
       purchase_date?: string | null;
     };
+    restorable: true;
   };
   'inventory-object-custom-field-assignment': {
     filter: {
@@ -2290,22 +2332,23 @@ export interface Resources {
     };
     create: {
       /** Gruppe */
-      custom_field?: number | null;
-      inventory_object?: number | null;
+      custom_field?: number | string | null;
+      inventory_object?: number | string | null;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
     update: {
       /** Gruppe */
-      custom_field?: number | null;
-      inventory_object?: number | null;
+      custom_field?: number | string | null;
+      inventory_object?: number | string | null;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
+    restorable: true;
   };
   'inventory-object-group': {
     filter: {
@@ -2348,6 +2391,7 @@ export interface Resources {
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   invoice: {
     filter: {
@@ -2437,24 +2481,24 @@ export interface Resources {
     };
     create: {
       /** Kontonummer */
-      accnumber?: number | null;
+      accnumber?: number | string | null;
       /** Aktueller Zustand */
       actual_call_state_name?: string | null;
       /** Auslagenprüfer */
-      approved_from_admin?: number | null;
+      approved_from_admin?: number | string | null;
       /** Gewähltes Bankkonto */
-      bank_account?: number | null;
+      bank_account?: number | string | null;
       /** Verzögerung Aktueller Mahnstufe */
-      call_state_delay_days?: number | null;
+      call_state_delay_days?: number | string | null;
       /** Stornierte Rechnung */
-      canceled_invoice?: number | null;
+      canceled_invoice?: number | string | null;
       /** Stornierungsbeschreibung */
       cancellation_description?: string | null;
       /** Schlusstext */
       closing_description?: string | null;
       /** Erstellungsdatum Für Wiederkehrende Rechnungen */
       creation_date_for_recurring_invoices?: string | null;
-      custom_payment_method?: number | null;
+      custom_payment_method?: number | string | null;
       /** Rechnungsdatum */
       date?: string | null;
       /** Fälligkeitsdatum */
@@ -2490,56 +2534,56 @@ export interface Resources {
       /** Angebotsgültigkeit */
       offer_valid_until?: string | null;
       /** Referenz Auf Nutzer */
-      payed_from_user?: number | null;
+      payed_from_user?: number | string | null;
       /** Zahlungsinformation */
       payment_information?: string | null;
       /** Rechnungsempfänger */
       receiver?: string | null;
       /** Wiederholungsintervall Für Wiederkehrende Rechnungen */
-      recurring_invoices_interval?: number | null;
+      recurring_invoices_interval?: number | string | null;
       /** Referenznummer */
       ref_number?: string | null;
       /** Rechnungsempfänger */
-      related_address?: number | null;
+      related_address?: number | string | null;
       /** Buchungsreferenzen */
-      related_bookings?: Array<number> | null;
+      related_bookings?: Array<number | string> | null;
       /** Verwandtes Angebot */
-      related_offer?: number | null;
+      related_offer?: number | string | null;
       /** Soll Der Rechnungsanhang Mit Gelöscht Werden? */
       remove_file_on_delete?: boolean | null;
       /** Gewähltes Bankkonto */
-      selection_acc?: number | null;
+      selection_acc?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuersatz */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Vorlagenname */
       template_name?: string | null;
       /** Gesamtsumme */
-      total_price?: number | null;
+      total_price?: number | string | null;
       /** Soll Die Rechnung Mit Möglichem Guthaben Verrechnet Werden? */
       use_address_balance?: boolean | null;
     };
     update: {
       /** Kontonummer */
-      accnumber?: number | null;
+      accnumber?: number | string | null;
       /** Aktueller Zustand */
       actual_call_state_name?: string | null;
       /** Auslagenprüfer */
-      approved_from_admin?: number | null;
+      approved_from_admin?: number | string | null;
       /** Gewähltes Bankkonto */
-      bank_account?: number | null;
+      bank_account?: number | string | null;
       /** Verzögerung Aktueller Mahnstufe */
-      call_state_delay_days?: number | null;
+      call_state_delay_days?: number | string | null;
       /** Stornierte Rechnung */
-      canceled_invoice?: number | null;
+      canceled_invoice?: number | string | null;
       /** Stornierungsbeschreibung */
       cancellation_description?: string | null;
       /** Schlusstext */
       closing_description?: string | null;
       /** Erstellungsdatum Für Wiederkehrende Rechnungen */
       creation_date_for_recurring_invoices?: string | null;
-      custom_payment_method?: number | null;
+      custom_payment_method?: number | string | null;
       /** Rechnungsdatum */
       date?: string | null;
       /** Fälligkeitsdatum */
@@ -2575,36 +2619,37 @@ export interface Resources {
       /** Angebotsgültigkeit */
       offer_valid_until?: string | null;
       /** Referenz Auf Nutzer */
-      payed_from_user?: number | null;
+      payed_from_user?: number | string | null;
       /** Zahlungsinformation */
       payment_information?: string | null;
       /** Rechnungsempfänger */
       receiver?: string | null;
       /** Wiederholungsintervall Für Wiederkehrende Rechnungen */
-      recurring_invoices_interval?: number | null;
+      recurring_invoices_interval?: number | string | null;
       /** Referenznummer */
       ref_number?: string | null;
       /** Rechnungsempfänger */
-      related_address?: number | null;
+      related_address?: number | string | null;
       /** Buchungsreferenzen */
-      related_bookings?: Array<number> | null;
+      related_bookings?: Array<number | string> | null;
       /** Verwandtes Angebot */
-      related_offer?: number | null;
+      related_offer?: number | string | null;
       /** Soll Der Rechnungsanhang Mit Gelöscht Werden? */
       remove_file_on_delete?: boolean | null;
       /** Gewähltes Bankkonto */
-      selection_acc?: number | null;
+      selection_acc?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuersatz */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Vorlagenname */
       template_name?: string | null;
       /** Gesamtsumme */
-      total_price?: number | null;
+      total_price?: number | string | null;
       /** Soll Die Rechnung Mit Möglichem Guthaben Verrechnet Werden? */
       use_address_balance?: boolean | null;
     };
+    restorable: true;
   };
   'invoice-item': {
     filter: {
@@ -2638,7 +2683,7 @@ export interface Resources {
     };
     create: {
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Kostenstelle */
       cost_centre?: string | null;
       /** Abzug Durch Vorhandenes Guthaben */
@@ -2646,25 +2691,25 @@ export interface Resources {
       /** Beschreibung */
       description?: string | null;
       /** Bruttobetrag Der Einheit (E-Rechnung) */
-      electronic_total_price_with_tax?: number | null;
+      electronic_total_price_with_tax?: number | string | null;
       /** Zuzüglich/Inklusive */
       gross?: boolean | null;
       /** Anzahl */
-      quantity?: number | null;
+      quantity?: number | string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuerquote */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Titel */
       title?: string | null;
       /** Einzelpreis */
-      unit_price?: number | null;
+      unit_price?: number | string | null;
     };
     update: {
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Kostenstelle */
       cost_centre?: string | null;
       /** Abzug Durch Vorhandenes Guthaben */
@@ -2672,22 +2717,23 @@ export interface Resources {
       /** Beschreibung */
       description?: string | null;
       /** Bruttobetrag Der Einheit (E-Rechnung) */
-      electronic_total_price_with_tax?: number | null;
+      electronic_total_price_with_tax?: number | string | null;
       /** Zuzüglich/Inklusive */
       gross?: boolean | null;
       /** Anzahl */
-      quantity?: number | null;
+      quantity?: number | string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuerquote */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Titel */
       title?: string | null;
       /** Einzelpreis */
-      unit_price?: number | null;
+      unit_price?: number | string | null;
     };
+    restorable: false;
   };
   lending: {
     filter: {
@@ -2733,15 +2779,15 @@ export interface Resources {
     };
     create: {
       /** Adresse */
-      borrow_address?: number | null;
+      borrow_address?: number | string | null;
       /** Zeitpunkt Der Ausleihe */
       borrow_time?: string | null;
       /** Ausleihe Datum */
       borrowing_date?: string | null;
       /** Inventargegenstand */
-      parent_inventory_object?: number | null;
+      parent_inventory_object?: number | string | null;
       /** Anzahl */
-      quantity?: number | null;
+      quantity?: number | string | null;
       /** Zurückgabe Datum */
       return_date?: string | null;
       /** Zeitpunkt Der Rückgabe */
@@ -2751,15 +2797,15 @@ export interface Resources {
     };
     update: {
       /** Adresse */
-      borrow_address?: number | null;
+      borrow_address?: number | string | null;
       /** Zeitpunkt Der Ausleihe */
       borrow_time?: string | null;
       /** Ausleihe Datum */
       borrowing_date?: string | null;
       /** Inventargegenstand */
-      parent_inventory_object?: number | null;
+      parent_inventory_object?: number | string | null;
       /** Anzahl */
-      quantity?: number | null;
+      quantity?: number | string | null;
       /** Zurückgabe Datum */
       return_date?: string | null;
       /** Zeitpunkt Der Rückgabe */
@@ -2767,6 +2813,7 @@ export interface Resources {
       /** Status */
       state?: string | null;
     };
+    restorable: true;
   };
   location: {
     filter: {
@@ -2852,6 +2899,7 @@ export interface Resources {
       /** Postleitzahl */
       zip?: string | null;
     };
+    restorable: true;
   };
   'lsb-sport': {
     filter: {
@@ -2890,6 +2938,7 @@ export interface Resources {
       /** Titel */
       title?: string | null;
     };
+    restorable: false;
   };
   'mailing-category': {
     filter: {
@@ -2912,6 +2961,7 @@ export interface Resources {
     };
     create: { name?: string | null };
     update: { name?: string | null };
+    restorable: false;
   };
   member: {
     filter: {
@@ -3026,9 +3076,9 @@ export interface Resources {
       /** Forumsbenachrichtigung */
       bulletin_board_new_post_notification?: boolean | null;
       /** Chairmanpermissiongroup */
-      chairman_permission_group?: number | null;
+      chairman_permission_group?: number | string | null;
       /** Kontaktdaten */
-      contact_details: number;
+      contact_details: number | string;
       /** Mitgliedschaftsantrag */
       declaration_of_application?: string | null;
       /** Anpassung Durch Andere Mitglieder Aktiviert? */
@@ -3038,11 +3088,11 @@ export interface Resources {
       /** Dosb Geschlecht */
       integration_dosb_gender?: string | null;
       /** Dosb Sportart */
-      integration_dosb_sport?: Array<number> | null;
+      integration_dosb_sport?: Array<number | string> | null;
       /** Lsb Geschlecht */
       integration_lsb_gender?: string | null;
       /** Lsb Fachverband */
-      integration_lsb_sport?: Array<number> | null;
+      integration_lsb_sport?: Array<number | string> | null;
       /** Ist Der Nutzer Ein Antragsteller? */
       is_application?: boolean | null;
       /** Ist Das Mitglied Gesperrt? */
@@ -3056,21 +3106,21 @@ export interface Resources {
       /** Grund Für Die Matrix-Sperre */
       matrix_block_reason?: string | null;
       /** Matrix Berechtigung */
-      matrix_communication_permission?: number | null;
+      matrix_communication_permission?: number | string | null;
       /** Mitgliedsnummer */
       membership_number?: string | null;
       /** Beitragsbetrag */
-      payment_amount?: number | null;
+      payment_amount?: number | string | null;
       /** Beitragsintervall */
-      payment_intervall_months?: number | null;
+      payment_intervall_months?: number | string | null;
       /** Beitrags Anfangsdatum */
       payment_start_date?: string | null;
       /** Aufgabentabellenlänge */
-      personal_settings_task_table_length?: number | null;
+      personal_settings_task_table_length?: number | string | null;
       /** Profilbild */
       profile_picture?: string | null;
       /** Relatedmember */
-      related_member?: number | null;
+      related_member?: number | string | null;
       /** Soll Die Passwortänderung Erfordert Sein? */
       require_password_change?: boolean | null;
       /** Austrittsdatum */
@@ -3078,7 +3128,7 @@ export interface Resources {
       /** Kündigungsdatum */
       resignation_notice_date?: string | null;
       /** Austrittsgrund */
-      resignation_reason?: number | null;
+      resignation_reason?: number | string | null;
       /** Sepa Mandatsdatei */
       sepa_mandate_file?: string | null;
       /** Sollen Fehler Und Warnungen Im Profil Angezeigt Werden? */
@@ -3096,9 +3146,9 @@ export interface Resources {
       /** Forumsbenachrichtigung */
       bulletin_board_new_post_notification?: boolean | null;
       /** Chairmanpermissiongroup */
-      chairman_permission_group?: number | null;
+      chairman_permission_group?: number | string | null;
       /** Kontaktdaten */
-      contact_details?: number | null;
+      contact_details?: number | string | null;
       /** Mitgliedschaftsantrag */
       declaration_of_application?: string | null;
       /** Anpassung Durch Andere Mitglieder Aktiviert? */
@@ -3108,11 +3158,11 @@ export interface Resources {
       /** Dosb Geschlecht */
       integration_dosb_gender?: string | null;
       /** Dosb Sportart */
-      integration_dosb_sport?: Array<number> | null;
+      integration_dosb_sport?: Array<number | string> | null;
       /** Lsb Geschlecht */
       integration_lsb_gender?: string | null;
       /** Lsb Fachverband */
-      integration_lsb_sport?: Array<number> | null;
+      integration_lsb_sport?: Array<number | string> | null;
       /** Ist Der Nutzer Ein Antragsteller? */
       is_application?: boolean | null;
       /** Ist Das Mitglied Gesperrt? */
@@ -3126,21 +3176,21 @@ export interface Resources {
       /** Grund Für Die Matrix-Sperre */
       matrix_block_reason?: string | null;
       /** Matrix Berechtigung */
-      matrix_communication_permission?: number | null;
+      matrix_communication_permission?: number | string | null;
       /** Mitgliedsnummer */
       membership_number?: string | null;
       /** Beitragsbetrag */
-      payment_amount?: number | null;
+      payment_amount?: number | string | null;
       /** Beitragsintervall */
-      payment_intervall_months?: number | null;
+      payment_intervall_months?: number | string | null;
       /** Beitrags Anfangsdatum */
       payment_start_date?: string | null;
       /** Aufgabentabellenlänge */
-      personal_settings_task_table_length?: number | null;
+      personal_settings_task_table_length?: number | string | null;
       /** Profilbild */
       profile_picture?: string | null;
       /** Relatedmember */
-      related_member?: number | null;
+      related_member?: number | string | null;
       /** Soll Die Passwortänderung Erfordert Sein? */
       require_password_change?: boolean | null;
       /** Austrittsdatum */
@@ -3148,7 +3198,7 @@ export interface Resources {
       /** Kündigungsdatum */
       resignation_notice_date?: string | null;
       /** Austrittsgrund */
-      resignation_reason?: number | null;
+      resignation_reason?: number | string | null;
       /** Sepa Mandatsdatei */
       sepa_mandate_file?: string | null;
       /** Sollen Fehler Und Warnungen Im Profil Angezeigt Werden? */
@@ -3158,6 +3208,7 @@ export interface Resources {
       /** Soll Die Einstellung Aus Der Gruppe Übernommen Werden? */
       use_matrix_group_settings?: boolean | null;
     };
+    restorable: true;
   };
   'member-custom-field-assignment': {
     filter: {
@@ -3198,22 +3249,23 @@ export interface Resources {
     };
     create: {
       /** Gruppe */
-      custom_field: number;
+      custom_field: number | string;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
-      user_object: number;
+      selected_options?: Array<number | string> | null;
+      user_object: number | string;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
     update: {
       /** Gruppe */
-      custom_field?: number | null;
+      custom_field?: number | string | null;
       /** Ausgewählte Optionen */
-      selected_options?: Array<number> | null;
-      user_object?: number | null;
+      selected_options?: Array<number | string> | null;
+      user_object?: number | string | null;
       /** Benutzerdefinierter Wert */
       value?: string | null;
     };
+    restorable: true;
   };
   'member-custom-field-assignment-change-request': {
     filter: {
@@ -3253,14 +3305,15 @@ export interface Resources {
       /** Angefragter Wert */
       field_value?: string | null;
       /** Angefragte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
     };
     update: {
       /** Angefragter Wert */
       field_value?: string | null;
       /** Angefragte Optionen */
-      selected_options?: Array<number> | null;
+      selected_options?: Array<number | string> | null;
     };
+    restorable: true;
   };
   'member-group': {
     filter: {
@@ -3295,13 +3348,13 @@ export interface Resources {
     };
     create: {
       /** Altersschranke */
-      age_permission?: number | null;
+      age_permission?: number | string | null;
       /** Gruppenmitgliedschaft Entfernen Nach Einmaliger Berechnung */
       assignment_delete_after_booking?: boolean | null;
       /** Gruppenstartdatum Automatisch Setzen */
-      auto_group_start_date_mode?: number | null;
+      auto_group_start_date_mode?: number | string | null;
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Farbe */
       color: string;
       /** Kostenstelle */
@@ -3315,32 +3368,32 @@ export interface Resources {
       /** Sollen Vergangene Gruppenmitgliedschaften Erhalten Bleiben? */
       keep_membership_after_age_based_group_change?: boolean | null;
       /** Matrix Berechtigung */
-      matrix_communication_permission?: number | null;
+      matrix_communication_permission?: number | string | null;
       /** Matrix Moderator Ids */
       matrix_moderator_ids?: string | null;
       name: string;
       /** Name Auf Der Rechnung */
       name_on_invoice?: string | null;
       /** Gruppe Bei Erreichen Der Altersschranke */
-      next_group?: number | null;
+      next_group?: number | string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Teilnahmebeschränkung Pro Woche */
-      participations_per_week?: number | null;
+      participations_per_week?: number | string | null;
       /** Zahlungsbetrag */
-      payment_amount?: number | null;
+      payment_amount?: number | string | null;
       /** Beitragsformel */
       payment_formula?: string | null;
       /** Zahlungsintervall */
-      payment_interval?: number | null;
+      payment_interval?: number | string | null;
       /** Kürzel */
       short?: string | null;
       /** Soll Die Nutzergruppe Im Aufnahmeformular Angezeigt Werden? */
       show_in_applicationform?: boolean | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuer Für Beitrag */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Erstellt Automatisch Einen Gruppenchat */
       use_automated_matrix_chat?: boolean | null;
       /** Soll Die Beitragsformel Verwendet Werden? */
@@ -3360,7 +3413,7 @@ export interface Resources {
       /** Nutzerberechtigung: Forum */
       user_forum?: string | null;
       /** Bankkonto */
-      user_group_account?: number | null;
+      user_group_account?: number | string | null;
       /** Nutzerberechtigung: Ausleihen */
       user_inventory?: string | null;
       /** Nutzerberechtigung: Belege Einreichen */
@@ -3378,13 +3431,13 @@ export interface Resources {
     };
     update: {
       /** Altersschranke */
-      age_permission?: number | null;
+      age_permission?: number | string | null;
       /** Gruppenmitgliedschaft Entfernen Nach Einmaliger Berechnung */
       assignment_delete_after_booking?: boolean | null;
       /** Gruppenstartdatum Automatisch Setzen */
-      auto_group_start_date_mode?: number | null;
+      auto_group_start_date_mode?: number | string | null;
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Farbe */
       color?: string | null;
       /** Kostenstelle */
@@ -3398,32 +3451,32 @@ export interface Resources {
       /** Sollen Vergangene Gruppenmitgliedschaften Erhalten Bleiben? */
       keep_membership_after_age_based_group_change?: boolean | null;
       /** Matrix Berechtigung */
-      matrix_communication_permission?: number | null;
+      matrix_communication_permission?: number | string | null;
       /** Matrix Moderator Ids */
       matrix_moderator_ids?: string | null;
       name?: string | null;
       /** Name Auf Der Rechnung */
       name_on_invoice?: string | null;
       /** Gruppe Bei Erreichen Der Altersschranke */
-      next_group?: number | null;
+      next_group?: number | string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Teilnahmebeschränkung Pro Woche */
-      participations_per_week?: number | null;
+      participations_per_week?: number | string | null;
       /** Zahlungsbetrag */
-      payment_amount?: number | null;
+      payment_amount?: number | string | null;
       /** Beitragsformel */
       payment_formula?: string | null;
       /** Zahlungsintervall */
-      payment_interval?: number | null;
+      payment_interval?: number | string | null;
       /** Kürzel */
       short?: string | null;
       /** Soll Die Nutzergruppe Im Aufnahmeformular Angezeigt Werden? */
       show_in_applicationform?: boolean | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuer Für Beitrag */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
       /** Erstellt Automatisch Einen Gruppenchat */
       use_automated_matrix_chat?: boolean | null;
       /** Soll Die Beitragsformel Verwendet Werden? */
@@ -3443,7 +3496,7 @@ export interface Resources {
       /** Nutzerberechtigung: Forum */
       user_forum?: string | null;
       /** Bankkonto */
-      user_group_account?: number | null;
+      user_group_account?: number | string | null;
       /** Nutzerberechtigung: Ausleihen */
       user_inventory?: string | null;
       /** Nutzerberechtigung: Belege Einreichen */
@@ -3459,6 +3512,7 @@ export interface Resources {
       /** Nutzerberechtigung: Dateifreigabe */
       user_shares?: string | null;
     };
+    restorable: true;
   };
   'member-group-assignment': {
     filter: {
@@ -3502,24 +3556,25 @@ export interface Resources {
       /** Enddatum Der Gruppenmitgliedschaft */
       end?: string | null;
       /** Gruppe */
-      member_group: number;
+      member_group: number | string;
       /** Gruppenzahlungen Aktiv */
       payment_active?: boolean | null;
       /** Startdatum Der Gruppenmitgliedschaft */
       start?: string | null;
-      user_object: number;
+      user_object: number | string;
     };
     update: {
       /** Enddatum Der Gruppenmitgliedschaft */
       end?: string | null;
       /** Gruppe */
-      member_group?: number | null;
+      member_group?: number | string | null;
       /** Gruppenzahlungen Aktiv */
       payment_active?: boolean | null;
       /** Startdatum Der Gruppenmitgliedschaft */
       start?: string | null;
-      user_object?: number | null;
+      user_object?: number | string | null;
     };
+    restorable: true;
   };
   'news-post': {
     filter: {
@@ -3550,40 +3605,41 @@ export interface Resources {
     };
     create: {
       /** Einzelne Empfänger */
-      addresses?: Array<number> | null;
+      addresses?: Array<number | string> | null;
       /** Alle Mitglieder */
       all_members?: boolean | null;
       /** Inhalt */
       content?: string | null;
       /** Ausgeschlossene Empfänger */
-      excluded_addresses?: Array<number> | null;
+      excluded_addresses?: Array<number | string> | null;
       /** Titelbild */
       image?: string | null;
       /** Öffentlich */
       is_public?: boolean | null;
       /** Mitgliedergruppen */
-      member_groups?: Array<number> | null;
+      member_groups?: Array<number | string> | null;
       /** Titel */
       title?: string | null;
     };
     update: {
       /** Einzelne Empfänger */
-      addresses?: Array<number> | null;
+      addresses?: Array<number | string> | null;
       /** Alle Mitglieder */
       all_members?: boolean | null;
       /** Inhalt */
       content?: string | null;
       /** Ausgeschlossene Empfänger */
-      excluded_addresses?: Array<number> | null;
+      excluded_addresses?: Array<number | string> | null;
       /** Titelbild */
       image?: string | null;
       /** Öffentlich */
       is_public?: boolean | null;
       /** Mitgliedergruppen */
-      member_groups?: Array<number> | null;
+      member_groups?: Array<number | string> | null;
       /** Titel */
       title?: string | null;
     };
+    restorable: false;
   };
   'notification-log': {
     filter: {
@@ -3618,11 +3674,13 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'oauth-credentials': {
     filter: {};
     create: never;
     update: {};
+    restorable: true;
   };
   'oauth2-application': {
     filter: {};
@@ -3668,12 +3726,13 @@ export interface Resources {
       /** Redirect Uris */
       redirect_uris?: string | null;
     };
+    restorable: true;
   };
   'oauth2-custom-claim': {
     filter: {};
     create: {
       /** Oauthapplication */
-      application?: number | null;
+      application?: number | string | null;
       /** Claim Name */
       claim_name?: string | null;
       /** Default Value */
@@ -3681,19 +3740,20 @@ export interface Resources {
     };
     update: {
       /** Oauthapplication */
-      application?: number | null;
+      application?: number | string | null;
       /** Claim Name */
       claim_name?: string | null;
       /** Default Value */
       default_value?: string | null;
     };
+    restorable: true;
   };
   organization: {
     filter: {};
     create: never;
     update: {
       /** Accesscontrol */
-      access_control?: number | null;
+      access_control?: number | string | null;
       /** E-Mail Für Rechnungsversand */
       accounting_email?: string | null;
       affiliate?: string | null;
@@ -3706,17 +3766,17 @@ export interface Resources {
       /** Automatische Gruppenzahlung Aktivierung */
       automatic_group_payment?: boolean | null;
       /** Buchungskonto Für Bankgebühren */
-      billing_account_charge_back?: number | null;
+      billing_account_charge_back?: number | string | null;
       /** Buchungskonto Für Mahngebühren */
-      billing_account_dunning?: number | null;
+      billing_account_dunning?: number | string | null;
       /** Buchungskonto Für Forderungsverluste */
-      billing_account_uncollectible?: number | null;
+      billing_account_uncollectible?: number | string | null;
       /** Geburtstagsfeiern */
       birthday_anniversaries?: string | null;
       /** Geburtstage Nachträglich Anzeigen */
-      birthday_anniversaries_days_belatedly?: number | null;
+      birthday_anniversaries_days_belatedly?: number | string | null;
       /** Geburtstage Im Voraus Anzeigen */
-      birthday_anniversaries_days_in_advance?: number | null;
+      birthday_anniversaries_days_in_advance?: number | string | null;
       /** Datum Für Spendenbescheinigung */
       bookkeeping60_ao_date?: string | null;
       /** Rücklastschriften Automatisch Verarbeiten? */
@@ -3732,7 +3792,7 @@ export interface Resources {
       /** Bankkonto Zur Mahnstufe Für Rücklastschriften */
       bookkeeping_charge_back_selection_account?: string | null;
       /** Verarbeitung Bankgebühren */
-      bookkeeping_charge_back_tax_option?: number | null;
+      bookkeeping_charge_back_tax_option?: number | string | null;
       /** Rücklastschriften Automatisch Verarbeiten? */
       bookkeeping_charge_send_mail?: boolean | null;
       /** Buchhaltungs-Währung */
@@ -3780,9 +3840,9 @@ export interface Resources {
       /** Eigener E-Mail-Header */
       custom_email_header_image?: string | null;
       /** Datev-Sammelkreditorennummer */
-      datev_collective_creditor_number?: number | null;
+      datev_collective_creditor_number?: number | string | null;
       /** Datev-Sammeldebitorennummer */
-      datev_collective_debitor_number?: number | null;
+      datev_collective_debitor_number?: number | string | null;
       /** Bic Für Den Einzug */
       debit_bic?: string | null;
       /** Iban Für Den Einzug */
@@ -3790,7 +3850,7 @@ export interface Resources {
       /** Name Des Kontoinhabers */
       debit_name?: string | null;
       /** Standardaufnahmeformular */
-      default_application_form?: number | null;
+      default_application_form?: number | string | null;
       /** Bic */
       default_bic?: string | null;
       /** Standardansicht Des Kalenders */
@@ -3798,7 +3858,7 @@ export interface Resources {
       /** Filter Der Finanzauswertung */
       default_duration_for_booking_filter?: string | null;
       /** Standardlänge Von Ereignis */
-      default_event_duration_in_minutes?: number | null;
+      default_event_duration_in_minutes?: number | string | null;
       /** Iban */
       default_iban?: string | null;
       /** Standard Standort Für Ereignisse */
@@ -3806,13 +3866,13 @@ export interface Resources {
       /** Pfad Zum Standardbild Für Mitglieder */
       default_profile_picture?: string | null;
       /** Tage Bis Löschung Von Logs */
-      delete_change_logs_after_days?: number | null;
+      delete_change_logs_after_days?: number | string | null;
       /** Tage Bis Löschung Von E-Mail-Logs */
-      delete_email_logs_after_days?: number | null;
+      delete_email_logs_after_days?: number | string | null;
       /** Tage Bis Löschung Von Login-Logs */
-      delete_login_logs_after_days?: number | null;
+      delete_login_logs_after_days?: number | string | null;
       /** Tage Bis Löschung Von Mülleimer */
-      delete_waste_basket_after_days?: number | null;
+      delete_waste_basket_after_days?: number | string | null;
       /** Sollen Dokumente Eine Fußzeile Enthalten? */
       document_footer_enabled?: boolean | null;
       /** Soll Das Vereinslogo Auf Dokumenten Angezeigt Werden? */
@@ -3832,7 +3892,7 @@ export interface Resources {
       /** Dosb Vereinsnummer */
       dosb_org_number?: string | null;
       /** Dropbox Administrator */
-      drop_box_owner?: number | null;
+      drop_box_owner?: number | string | null;
       /** E-Mail Des Vereins */
       email?: string | null;
       /** Textvorlage Für Eingegangenes Kontaktformular */
@@ -3882,7 +3942,7 @@ export interface Resources {
       /** Beim Automatischen Gruppenwechsel Beiträge Anteilig Berechnen */
       enable_partial_invoicing_for_automated_group_changes?: boolean | null;
       /** Standardkonto Für Den Epc Qr Code */
-      epc_qr_code_bank_account?: number | null;
+      epc_qr_code_bank_account?: number | string | null;
       event_next_day_threshold?: string | null;
       /** Erste Schritte */
       first_steps?: string | null;
@@ -3893,9 +3953,9 @@ export interface Resources {
       /** Ist Die Autoentfernung Bei Überschreitung Des Austrittdatums Für Passcreator Aktiv? */
       integration_automatic_passcreator_removal_enabled?: boolean | null;
       /** Datev Kunden Id */
-      integration_datev_client_id?: number | null;
+      integration_datev_client_id?: number | string | null;
       /** Datev Berater Id */
-      integration_datev_consultant_id?: number | null;
+      integration_datev_consultant_id?: number | string | null;
       /** Ist Die Dosb-Integration Aktiviert? */
       integration_dosb_enabled?: boolean | null;
       /** Frühstes Buchungsdatum */
@@ -3903,11 +3963,11 @@ export interface Resources {
       /** Ist Die Lsb-Integration Aktiviert? */
       integration_lsb_enabled?: boolean | null;
       /** Integrationsmtpencryption */
-      integration_smtp_encryption?: number | null;
+      integration_smtp_encryption?: number | string | null;
       /** Smtp Host Adresse */
       integration_smtp_host?: string | null;
       /** Smtp Port */
-      integration_smtp_port?: number | null;
+      integration_smtp_port?: number | string | null;
       /** Ist Die Suederelbe Inkasso Integration Aktiv? */
       integration_suederelbe_agreement?: string | null;
       /** Api Key Von Twingle */
@@ -3917,38 +3977,38 @@ export interface Resources {
       /** Ist Twingle Aktiviert? */
       integration_twingle_enable?: boolean | null;
       /** Organization Id Von Twingle */
-      integration_twingle_organization?: number | null;
+      integration_twingle_organization?: number | string | null;
       /** Projekt Id Von Twingle */
-      integration_twingle_project?: number | null;
+      integration_twingle_project?: number | string | null;
       /** Spenden Url Von Twingle */
       integration_twingle_url?: string | null;
       /** Nächste Stornorechnungsnummer */
-      invoice_cancel_next_number?: number | null;
+      invoice_cancel_next_number?: number | string | null;
       /** Platzhaltertext */
       invoice_cancel_number_pattern?: string | null;
       /** Rechnungsnummer Von Stornorechnung Zurücksetzen */
-      invoice_cancel_number_reset?: number | null;
+      invoice_cancel_number_reset?: number | string | null;
       /** Soll Der Eigene Nummernkreis Verwendet Werden? */
       invoice_cancel_use_custom_number?: boolean | null;
-      invoice_default_bank_account?: number | null;
+      invoice_default_bank_account?: number | string | null;
       /** Ist Der Standard-Steuersatz Brutto? */
       invoice_default_gross?: boolean | null;
       /** Ist Der Standard-Steuersatz Für Mitgliedschaftsbeiträge Brutto? */
       invoice_default_gross_for_membership_fees?: boolean | null;
       /** Standard-Steuersatz Für Rechnung Und Rechnungsposten */
-      invoice_default_tax_rate?: number | null;
+      invoice_default_tax_rate?: number | string | null;
       /** Standard-Steuersatz Für Mitgliedschaftsbeiträge */
-      invoice_default_tax_rate_for_membership_fees?: number | null;
+      invoice_default_tax_rate_for_membership_fees?: number | string | null;
       /** Soll Die Rechnung Des Mitgliedsbeitrags Automatisch Erstellt Werden? */
       invoice_membership_fee_auto_creation_enabled?: boolean | null;
       /** Soll Die Mitgliedsbeitragsrechnung Später Erstellt Werden? */
       invoice_membership_fee_create_later?: boolean | null;
       /** Aufschub Der Mitgliedschaftsrechnung */
-      invoice_membership_fee_create_shift_days?: number | null;
-      invoice_membership_fee_default_bank_account?: number | null;
-      invoice_membership_fee_default_billing_account?: number | null;
+      invoice_membership_fee_create_shift_days?: number | string | null;
+      invoice_membership_fee_default_bank_account?: number | string | null;
+      invoice_membership_fee_default_billing_account?: number | string | null;
       /** Sphäre Für Mitgliedsbeiträge */
-      invoice_membership_fee_default_sphere?: number | null;
+      invoice_membership_fee_default_sphere?: number | string | null;
       /** Rechnungsdatum Auf Fälligkeitsdatum Setzen */
       invoice_membership_fee_invoice_date_equals_due_date?: boolean | null;
       /** Mitgliedsbeitragsname */
@@ -3956,19 +4016,19 @@ export interface Resources {
       /** Name Der Mitgliedschaftsgebühren */
       invoice_membership_fee_period_name_pattern?: string | null;
       /** Nächste Nummernkreisnummer */
-      invoice_membershipfee_next_number?: number | null;
+      invoice_membershipfee_next_number?: number | string | null;
       /** Benutzerfreundliche Rechnungsnummernvorlage */
       invoice_membershipfee_number_pattern?: string | null;
       /** Rechnungsnummer Von Mitgliedschaftsbeiträgen Zurücksetzen */
-      invoice_membershipfee_number_reset?: number | null;
+      invoice_membershipfee_number_reset?: number | string | null;
       /** Dürfen Rechnungsnummern Selbst Erstellt Werden? */
       invoice_membershipfee_use_custom_number?: boolean | null;
       /** Nächste Rechnungsnummer */
-      invoice_next_number?: number | null;
+      invoice_next_number?: number | string | null;
       /** Beispielhafte Rechnungsnummer */
       invoice_number_pattern?: string | null;
       /** Rechnungsnummer Zurücksetzen */
-      invoice_number_reset?: number | null;
+      invoice_number_reset?: number | string | null;
       /** Zahlungsrechnungsinformationen Für Konto */
       invoice_payment_information_account?: string | null;
       /** Zahlungsrechnungsinformationen Für Betrag */
@@ -3978,7 +4038,7 @@ export interface Resources {
       invoice_payment_information_dunning?: string | null;
       /** Rechnungsreferenznummer */
       invoice_ref_number?: string | null;
-      invoice_reference_number_mode?: number | null;
+      invoice_reference_number_mode?: number | string | null;
       /** Rechnungsnummern Vorlage */
       invoice_sepa_pain_reference_text_pattern?: string | null;
       /** Sollen Mehrere Steuersätze Möglich Sein? */
@@ -4018,9 +4078,9 @@ export interface Resources {
       /** Sepa-Sammellastschriften Automatisch Zuordnen */
       match_direct_debit_orders?: boolean | null;
       /** Höhe Des Vereinslogos */
-      max_height_horizontal?: number | null;
+      max_height_horizontal?: number | string | null;
       /** Höhe Des Vereinslogos */
-      max_height_vertical?: number | null;
+      max_height_vertical?: number | string | null;
       /** Sollen Mitglieder Ihre Bankdaten Trotz Aktivem Lastschriftmandat Ändern Können? */
       member_area_allow_bank_data_debit_mandate_changes?: boolean | null;
       /** Kalender-Abonnements Erlauben */
@@ -4034,7 +4094,7 @@ export interface Resources {
       /** Soll Die Datenschutzerklärung Im Kalender Ausgeblendet Werden? */
       member_area_calendar_hide_data_protection?: boolean | null;
       /** Dürfen Mitglieder Selbst Entscheiden Ob Ihr Name Im Termin Angezeigt Wird? Oder Soll Der Name Immer Angezeigt Bzw. Ausgeblendet Werden? */
-      member_area_calendar_show_participants_status?: number | null;
+      member_area_calendar_show_participants_status?: number | string | null;
       /** Soll Das Mitgliederforum Sichtbar Sein? */
       member_area_forum_enabled?: boolean | null;
       /** Soll Das Inventar Für Mitglieder Sichtbar Sein? */
@@ -4050,7 +4110,7 @@ export interface Resources {
       /** Sortierung In Der Mitgliederliste (Mitgliederbereich) */
       member_area_member_list_default_ordering?: string | null;
       /** Standardgröße Der Mitgliederliste (Mitgliederbereich) */
-      member_area_member_list_default_page_size?: number | null;
+      member_area_member_list_default_page_size?: number | string | null;
       /** Soll Die Mitgliederliste Für Mitglieder Sichtbar Sein? */
       member_area_member_list_enabled?: boolean | null;
       /** Dürfen Nicht Alle Mitglieder Gesehen Werden? */
@@ -4078,7 +4138,7 @@ export interface Resources {
       /** Herunterladen Von Mitgliederbescheinigungen */
       membership_cte_download?: boolean | null;
       /** Genauigkeit Der Anteiligen Beitragsberechnung */
-      membership_fee_partial_invoicing_precision?: number | null;
+      membership_fee_partial_invoicing_precision?: number | string | null;
       /** Präfix Für Automatische Mitgliedsnummer */
       membership_number_prefix?: string | null;
       /** Ist Das Buchhaltungs-Modul Aktiv? */
@@ -4104,21 +4164,21 @@ export interface Resources {
       /** Sollen Ausgetretene Mitglieder In Den Mülleimer? */
       move_resigned_members_to_waste_basket?: boolean | null;
       /** Tage Bis Zur Verschiebung Ausgetretener Mitglieder */
-      move_resigned_members_to_waste_basket_after_days?: number | null;
+      move_resigned_members_to_waste_basket_after_days?: number | string | null;
       /** Vereinsname */
       name?: string | null;
       /** Nächste Mitglieds Id */
-      next_member_id?: number | null;
+      next_member_id?: number | string | null;
       /** Nächste Angebotsnummer */
-      offer_next_number?: number | null;
+      offer_next_number?: number | string | null;
       /** Benutzerfreundliche Angebotsnummernvorlage */
       offer_number_pattern?: string | null;
       /** Angebotsnummer Zurücksetzen */
-      offer_number_reset?: number | null;
+      offer_number_reset?: number | string | null;
       /** Sind Großbuchstaben Gefordert? */
       password_capital_letter_required?: boolean | null;
       /** Mindestlänge Von Passwörtern */
-      password_minimum_length?: number | null;
+      password_minimum_length?: number | string | null;
       /** Sind Zahlen Gefordert? */
       password_number_required?: boolean | null;
       /** Sind Sonderzeichen Gefordert? */
@@ -4130,9 +4190,9 @@ export interface Resources {
       /** Postleitzahl Des Vereins */
       postal_code?: string | null;
       /** Berechnungsregel Für Das Automatische Setzen Des Eintrittsdatums */
-      preselect_join_date_setting?: number | null;
+      preselect_join_date_setting?: number | string | null;
       /** Berechnungsregel Für Die Vorauswahl */
-      preselect_payment_setting?: number | null;
+      preselect_payment_setting?: number | string | null;
       /** Vorauswahl Erster Leistungszeitraum */
       preselected_payment_start_date?: string | null;
       /** Primäre Farbe */
@@ -4142,7 +4202,7 @@ export interface Resources {
       /** Privatadressen Vorlage */
       private_address_pattern?: string | null;
       /** Anzahl Der E-Mails Bis Zur Neuverbindung */
-      reconnect_smtp_after_number_of_emails?: number | null;
+      reconnect_smtp_after_number_of_emails?: number | string | null;
       /** Gerichtsregister */
       register_court?: string | null;
       /** Vereinsregister-Id */
@@ -4152,11 +4212,11 @@ export interface Resources {
       /** Sekundäre Farbe */
       secondary_color?: string | null;
       /** Nächste Nummernkreisnummer */
-      self_issued_receipt_next_number?: number | null;
+      self_issued_receipt_next_number?: number | string | null;
       /** Benutzerfreundliche Eigenbelegsnummernvorlage */
       self_issued_receipt_number_pattern?: string | null;
       /** Rechnungsnummer Von Eigenbelegen Zurücksetzen */
-      self_issued_receipt_number_reset?: number | null;
+      self_issued_receipt_number_reset?: number | string | null;
       /** Soll Eine Bestätigung - E-Mail An Den Verein Und An Den Kontakt Gesendet Werden? */
       send_address_application_confirmation?: boolean | null;
       /** Soll Eine Bestätigung - E-Mail An Den Verein Und An Das Mitglied Gesendet Werden? */
@@ -4178,31 +4238,32 @@ export interface Resources {
       /** Sollen Alle Ausgehenden Mails Auch An Den Absender Im Bcc Gehen? */
       smtp_add_to_bcc?: boolean | null;
       /** Smtp Port */
-      smtp_port?: number | null;
+      smtp_port?: number | string | null;
       /** Smtp Sicherheit */
       smtp_security?: string | null;
       /** Wartezeit Bis Zur Neuverbindung */
-      smtp_timeout_for_reconnect?: number | null;
+      smtp_timeout_for_reconnect?: number | string | null;
       /** Sphäre Für Bankgebühren */
-      sphere_charge_back?: number | null;
+      sphere_charge_back?: number | string | null;
       /** Sphäre Für Mahngebühren */
-      sphere_dunning?: number | null;
+      sphere_dunning?: number | string | null;
       /** Straße Und Hausnummer Des Vereins */
       street?: string | null;
       /** Steuerquote Mahngebühr */
-      tax_dunning?: number | null;
+      tax_dunning?: number | string | null;
       /** Steuernummer */
       tax_id?: string | null;
       /** Telefonnummer Des Vereins */
       telephone?: string | null;
       /** Umsatzsteuernummer */
       trade_id?: string | null;
-      two_factor_restrictions?: number | null;
+      two_factor_restrictions?: number | string | null;
       /** Deckblatt Für Zuwendungsbescheinigung? */
       use_donation_certificate_cover_sheet?: boolean | null;
       /** Link Zur Webseite Des Vereins */
       website?: string | null;
     };
+    restorable: true;
   };
   'organization-settings': {
     filter: {};
@@ -4279,29 +4340,29 @@ export interface Resources {
       /** Dürfen Mitglieder Ihr Profilbild Im Chat Ändern? */
       chat_allow_users_to_change_their_profile_picture?: boolean | null;
       /** Vereins-Standard-Postfach */
-      default_smtp_email_setting?: number | null;
+      default_smtp_email_setting?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Zugangsdaten */
-      default_smtp_email_setting_for_access_data?: number | null;
+      default_smtp_email_setting_for_access_data?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Gratulationen Zum Vereinsjubiläum */
-      default_smtp_email_setting_for_anniversarys?: number | null;
+      default_smtp_email_setting_for_anniversarys?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Gratulationen Zum Geburtstag */
-      default_smtp_email_setting_for_birthdays?: number | null;
+      default_smtp_email_setting_for_birthdays?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Eventeinladungen Für Adressdaten */
-      default_smtp_email_setting_for_event_invites_address?: number | null;
+      default_smtp_email_setting_for_event_invites_address?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Eventeinladungen Für Begleitpersonen */
-      default_smtp_email_setting_for_event_invites_companion?: number | null;
+      default_smtp_email_setting_for_event_invites_companion?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Eventeinladungen Für Mitglieder */
-      default_smtp_email_setting_for_event_invites_members?: number | null;
+      default_smtp_email_setting_for_event_invites_members?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Rechnungen */
-      default_smtp_email_setting_for_invoices?: number | null;
+      default_smtp_email_setting_for_invoices?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Aufnahmebestätigungen */
-      default_smtp_email_setting_for_membership_confirmations?: number | null;
+      default_smtp_email_setting_for_membership_confirmations?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Kündigungsbestätigungen */
-      default_smtp_email_setting_for_resignations?: number | null;
+      default_smtp_email_setting_for_resignations?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Todos */
-      default_smtp_email_setting_for_todo?: number | null;
+      default_smtp_email_setting_for_todo?: number | string | null;
       /** Standard-Smtp-E-Mail-Setting Für Einladungen Zu Abstimmungen */
-      default_smtp_email_setting_for_voting_invitation?: number | null;
+      default_smtp_email_setting_for_voting_invitation?: number | string | null;
       /** Deaktivierte Seiten Und Tabs */
       disabled_pages?: string | null;
       /** Textvorlage Für Vereinsjubiläen */
@@ -4341,17 +4402,17 @@ export interface Resources {
       /** Potentielle Dubletten Importieren */
       import_potential_duplicate_bookings?: boolean | null;
       /** Terminteilnahmen Pro Woche Beschränken */
-      limit_participations_per_week_with_member_group?: number | null;
+      limit_participations_per_week_with_member_group?: number | string | null;
       /** Zugriff Auf Rechnungen Erlauben */
       member_area_show_invoices?: boolean | null;
       /** Weiterleitung Nach Dem Login */
-      member_login_redirect?: number | null;
+      member_login_redirect?: number | string | null;
       /** E-Mails An Vereinsjubiläen Automatisch Versenden */
       send_anniversary_emails?: boolean | null;
       /** E-Mails An Geburtstagen Automatisch Versenden */
       send_birthday_emails?: boolean | null;
       /** Auftragslimit Für Sepa-Lastschriftdateien */
-      sepa_pain_file_limit?: number | null;
+      sepa_pain_file_limit?: number | string | null;
       /** Auswahl Verstecken */
       show_select_in_application_form?: boolean | null;
       /** Feld "Notizen" Von Mitgliedern Synchronisieren */
@@ -4371,11 +4432,13 @@ export interface Resources {
       /** Kostenrechnung Classic Verwenden */
       use_cost_accounting_classic?: boolean | null;
     };
+    restorable: true;
   };
   'organization-token': {
     filter: {};
     create: Record<string, unknown>;
     update: Record<string, unknown>;
+    restorable: false;
   };
   'page-template': {
     filter: {
@@ -4417,6 +4480,7 @@ export interface Resources {
     };
     create: Record<string, unknown>;
     update: Record<string, unknown>;
+    restorable: true;
   };
   participation: {
     filter: {
@@ -4470,12 +4534,12 @@ export interface Resources {
       /** Ist Begleitperson */
       is_companion?: boolean | null;
       /** Teilnahmeadresse */
-      participation_address: number;
-      participation_event: number;
+      participation_address: number | string;
+      participation_event: number | string;
       /** Name Des Teilnehmers Im Mitgliederbereich Anzeigen */
       show_name?: boolean | null;
       /** Status */
-      state?: number | null;
+      state?: number | string | null;
     };
     update: {
       /** E-Mail-Adresse Der Begleitperson */
@@ -4487,13 +4551,14 @@ export interface Resources {
       /** Ist Begleitperson */
       is_companion?: boolean | null;
       /** Teilnahmeadresse */
-      participation_address?: number | null;
-      participation_event?: number | null;
+      participation_address?: number | string | null;
+      participation_event?: number | string | null;
       /** Name Des Teilnehmers Im Mitgliederbereich Anzeigen */
       show_name?: boolean | null;
       /** Status */
-      state?: number | null;
+      state?: number | string | null;
     };
+    restorable: true;
   };
   'participation-price-group': {
     filter: {
@@ -4527,20 +4592,21 @@ export interface Resources {
     };
     create: {
       /** Teilnahme */
-      participation?: number | null;
+      participation?: number | string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Preisgruppe */
-      price_group?: number | null;
+      price_group?: number | string | null;
     };
     update: {
       /** Teilnahme */
-      participation?: number | null;
+      participation?: number | string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Preisgruppe */
-      price_group?: number | null;
+      price_group?: number | string | null;
     };
+    restorable: true;
   };
   pass: {
     filter: {
@@ -4570,16 +4636,17 @@ export interface Resources {
     };
     create: {
       /** Mitglied */
-      member?: number | null;
+      member?: number | string | null;
       /** Vorlage */
-      template?: number | null;
+      template?: number | string | null;
     };
     update: {
       /** Mitglied */
-      member?: number | null;
+      member?: number | string | null;
       /** Vorlage */
-      template?: number | null;
+      template?: number | string | null;
     };
+    restorable: true;
   };
   'pass-field': {
     filter: {
@@ -4611,7 +4678,7 @@ export interface Resources {
       /** Druckposition */
       print_position?: string | null;
       /** Vorlage */
-      template?: number | null;
+      template?: number | string | null;
     };
     update: {
       /** Feldtyp */
@@ -4623,8 +4690,9 @@ export interface Resources {
       /** Druckposition */
       print_position?: string | null;
       /** Vorlage */
-      template?: number | null;
+      template?: number | string | null;
     };
+    restorable: true;
   };
   'pass-print-template': {
     filter: {
@@ -4648,6 +4716,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'pass-template': {
     filter: {
@@ -4676,7 +4745,7 @@ export interface Resources {
       /** Pass-Template Name */
       name?: string | null;
       /** Druckvorlage */
-      print_template?: number | null;
+      print_template?: number | string | null;
       /** Passcreator Pass-Template Id */
       template_id?: string | null;
       /** Wallet-Ausweis */
@@ -4688,12 +4757,13 @@ export interface Resources {
       /** Pass-Template Name */
       name?: string | null;
       /** Druckvorlage */
-      print_template?: number | null;
+      print_template?: number | string | null;
       /** Passcreator Pass-Template Id */
       template_id?: string | null;
       /** Wallet-Ausweis */
       wallet?: boolean | null;
     };
+    restorable: true;
   };
   'passcreator-integration': {
     filter: {
@@ -4720,6 +4790,7 @@ export interface Resources {
       /** Passcreator Api Token */
       token?: string | null;
     };
+    restorable: true;
   };
   'payment-method': {
     filter: {
@@ -4761,6 +4832,7 @@ export interface Resources {
       /** Zahlungsbedingungen */
       terms_of_payment?: string | null;
     };
+    restorable: true;
   };
   post: {
     filter: {
@@ -4787,6 +4859,7 @@ export interface Resources {
     };
     create: {};
     update: {};
+    restorable: false;
   };
   'price-group': {
     filter: {
@@ -4818,58 +4891,59 @@ export interface Resources {
     };
     create: {
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Kostenstelle */
       cost_centre?: string | null;
       /** Beschreibung */
       description?: string | null;
       /** Termin */
-      event?: number | null;
+      event?: number | string | null;
       /** Zuzüglich/Inklusive Steuern */
       gross?: boolean | null;
       /** Maximale Stückzahl Pro Teilnahme */
-      maximum_pieces_per_participation?: number | null;
+      maximum_pieces_per_participation?: number | string | null;
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Verkaufspreis */
-      selling_price?: number | null;
+      selling_price?: number | string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuersatz */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
     };
     update: {
       /** Buchungskonto */
-      billing_account?: number | null;
+      billing_account?: number | string | null;
       /** Kostenstelle */
       cost_centre?: string | null;
       /** Beschreibung */
       description?: string | null;
       /** Termin */
-      event?: number | null;
+      event?: number | string | null;
       /** Zuzüglich/Inklusive Steuern */
       gross?: boolean | null;
       /** Maximale Stückzahl Pro Teilnahme */
-      maximum_pieces_per_participation?: number | null;
+      maximum_pieces_per_participation?: number | string | null;
       name?: string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Stückzahl */
-      pieces?: number | null;
+      pieces?: number | string | null;
       /** Verkaufspreis */
-      selling_price?: number | null;
+      selling_price?: number | string | null;
       /** Sphäre */
-      sphere?: number | null;
+      sphere?: number | string | null;
       /** Steuername */
       tax_name?: string | null;
       /** Steuersatz */
-      tax_rate?: number | null;
+      tax_rate?: number | string | null;
     };
+    restorable: false;
   };
   protocol: {
     filter: {
@@ -4932,12 +5006,12 @@ export interface Resources {
     };
     create: {
       /** Zugangsstatus */
-      access?: number | null;
+      access?: number | string | null;
       /** Geht Die Veranstaltung Den Ganzen Tag? */
       all_day?: boolean | null;
-      allowed_groups?: Array<number> | null;
+      allowed_groups?: Array<number | string> | null;
       /** Emailbenachrichtigungen */
-      confirmation_to_addresses?: Array<number> | null;
+      confirmation_to_addresses?: Array<number | string> | null;
       /** Beschreibung */
       description?: string | null;
       /** Endtermin */
@@ -4949,15 +5023,15 @@ export interface Resources {
       /** Termin Für Externe Sichtbar */
       is_public?: boolean | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       /** Maximalanzahl Der Teilnehmer */
-      max_participators?: number | null;
+      max_participators?: number | string | null;
       /** Versammlungsleiter:In */
       meeting_leader?: string | null;
       /** Protokollführer:In */
       meeting_secretary?: string | null;
       /** Mindestanzahl Der Teilnehmer */
-      min_participators?: number | null;
+      min_participators?: number | string | null;
       name?: string | null;
       /** Interne Notizen */
       note?: string | null;
@@ -4976,12 +5050,12 @@ export interface Resources {
     };
     update: {
       /** Zugangsstatus */
-      access?: number | null;
+      access?: number | string | null;
       /** Geht Die Veranstaltung Den Ganzen Tag? */
       all_day?: boolean | null;
-      allowed_groups?: Array<number> | null;
+      allowed_groups?: Array<number | string> | null;
       /** Emailbenachrichtigungen */
-      confirmation_to_addresses?: Array<number> | null;
+      confirmation_to_addresses?: Array<number | string> | null;
       /** Beschreibung */
       description?: string | null;
       /** Endtermin */
@@ -4993,15 +5067,15 @@ export interface Resources {
       /** Termin Für Externe Sichtbar */
       is_public?: boolean | null;
       /** Ort */
-      location_object?: number | null;
+      location_object?: number | string | null;
       /** Maximalanzahl Der Teilnehmer */
-      max_participators?: number | null;
+      max_participators?: number | string | null;
       /** Versammlungsleiter:In */
       meeting_leader?: string | null;
       /** Protokollführer:In */
       meeting_secretary?: string | null;
       /** Mindestanzahl Der Teilnehmer */
-      min_participators?: number | null;
+      min_participators?: number | string | null;
       name?: string | null;
       /** Interne Notizen */
       note?: string | null;
@@ -5018,6 +5092,7 @@ export interface Resources {
       /** Soll Das Protokoll Für Mitglieder Sichtbar Sein? */
       visible?: boolean | null;
     };
+    restorable: true;
   };
   'protocol-element': {
     filter: {
@@ -5060,34 +5135,35 @@ export interface Resources {
     };
     create: {
       /** Position */
-      order?: number | null;
+      order?: number | string | null;
       /** Herkunft */
-      origin?: number | null;
+      origin?: number | string | null;
       /** Sitzung */
-      protocol?: number | null;
+      protocol?: number | string | null;
       /** Status */
       state?: string | null;
       text?: string | null;
       /** Titel */
       title?: string | null;
       /** Sichtbarkeit Für Export */
-      visible_for_export?: number | null;
+      visible_for_export?: number | string | null;
     };
     update: {
       /** Position */
-      order?: number | null;
+      order?: number | string | null;
       /** Herkunft */
-      origin?: number | null;
+      origin?: number | string | null;
       /** Sitzung */
-      protocol?: number | null;
+      protocol?: number | string | null;
       /** Status */
       state?: string | null;
       text?: string | null;
       /** Titel */
       title?: string | null;
       /** Sichtbarkeit Für Export */
-      visible_for_export?: number | null;
+      visible_for_export?: number | string | null;
     };
+    restorable: true;
   };
   'protocol-element-comment': {
     filter: {
@@ -5129,6 +5205,7 @@ export interface Resources {
       /** Titel */
       title?: string | null;
     };
+    restorable: true;
   };
   'protocol-upload': {
     filter: {
@@ -5157,7 +5234,7 @@ export interface Resources {
       /** Soll Es Öffentlich Sichtbar Sein? */
       is_public_accessible?: boolean | null;
       name?: string | null;
-      protocol?: number | null;
+      protocol?: number | string | null;
       /** Protokolldatei */
       protocol_file?: string | null;
     };
@@ -5165,10 +5242,11 @@ export interface Resources {
       /** Soll Es Öffentlich Sichtbar Sein? */
       is_public_accessible?: boolean | null;
       name?: string | null;
-      protocol?: number | null;
+      protocol?: number | string | null;
       /** Protokolldatei */
       protocol_file?: string | null;
     };
+    restorable: false;
   };
   'resignation-reason': {
     filter: {
@@ -5194,6 +5272,7 @@ export interface Resources {
     };
     create: { name?: string | null };
     update: { name?: string | null };
+    restorable: false;
   };
   'select-option': {
     filter: {
@@ -5230,25 +5309,27 @@ export interface Resources {
     };
     create: {
       /** Maximale Auswahlanzahl */
-      max_selections?: number | null;
+      max_selections?: number | string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Wert */
       value?: string | null;
     };
     update: {
       /** Maximale Auswahlanzahl */
-      max_selections?: number | null;
+      max_selections?: number | string | null;
       /** Reihenfolge */
-      order_sequence?: number | null;
+      order_sequence?: number | string | null;
       /** Wert */
       value?: string | null;
     };
+    restorable: true;
   };
   'smtp-email-setting': {
     filter: {};
     create: {};
     update: {};
+    restorable: true;
   };
   task: {
     filter: {
@@ -5307,7 +5388,7 @@ export interface Resources {
     };
     create: {
       /** Verantwortliche Mitgliedsgruppen */
-      assigned_member_groups?: Array<number> | null;
+      assigned_member_groups?: Array<number | string> | null;
       /** Checkliste Aktivieren */
       checklist_enabled?: boolean | null;
       /** Kommentarfunktion Aktivieren */
@@ -5319,14 +5400,14 @@ export interface Resources {
       /** Endzeitpunkt */
       end?: string | null;
       /** Ausgeschlossene Mitglieder */
-      excluded_members?: Array<number> | null;
+      excluded_members?: Array<number | string> | null;
       /** Maximale Anzahl An Zugewiesenen Personen */
-      maximum_assigned_members?: number | null;
+      maximum_assigned_members?: number | string | null;
       /** Verantwortliche Mitglieder Oder Firmen */
-      members?: Array<number> | null;
+      members?: Array<number | string> | null;
       name: string;
       /** Termin */
-      parent_event?: number | null;
+      parent_event?: number | string | null;
       /** Für Alle Mitglieder Sichtbar */
       public?: boolean | null;
       /** Benachrichtigungszeitpunkt */
@@ -5346,7 +5427,7 @@ export interface Resources {
     };
     update: {
       /** Verantwortliche Mitgliedsgruppen */
-      assigned_member_groups?: Array<number> | null;
+      assigned_member_groups?: Array<number | string> | null;
       /** Checkliste Aktivieren */
       checklist_enabled?: boolean | null;
       /** Kommentarfunktion Aktivieren */
@@ -5358,14 +5439,14 @@ export interface Resources {
       /** Endzeitpunkt */
       end?: string | null;
       /** Ausgeschlossene Mitglieder */
-      excluded_members?: Array<number> | null;
+      excluded_members?: Array<number | string> | null;
       /** Maximale Anzahl An Zugewiesenen Personen */
-      maximum_assigned_members?: number | null;
+      maximum_assigned_members?: number | string | null;
       /** Verantwortliche Mitglieder Oder Firmen */
-      members?: Array<number> | null;
+      members?: Array<number | string> | null;
       name?: string | null;
       /** Termin */
-      parent_event?: number | null;
+      parent_event?: number | string | null;
       /** Für Alle Mitglieder Sichtbar */
       public?: boolean | null;
       /** Benachrichtigungszeitpunkt */
@@ -5383,6 +5464,7 @@ export interface Resources {
       /** Status */
       state?: string | null;
     };
+    restorable: true;
   };
   'task-checklist-item': {
     filter: {
@@ -5412,15 +5494,16 @@ export interface Resources {
       done?: boolean | null;
       name?: string | null;
       /** Aufgabe */
-      parent_task?: number | null;
+      parent_task?: number | string | null;
     };
     update: {
       /** Erledigt */
       done?: boolean | null;
       name?: string | null;
       /** Aufgabe */
-      parent_task?: number | null;
+      parent_task?: number | string | null;
     };
+    restorable: true;
   };
   'task-comment': {
     filter: {
@@ -5447,16 +5530,17 @@ export interface Resources {
     };
     create: {
       /** Aufgabe */
-      parent_task?: number | null;
+      parent_task?: number | string | null;
       /** Kommentar */
       text?: string | null;
     };
     update: {
       /** Aufgabe */
-      parent_task?: number | null;
+      parent_task?: number | string | null;
       /** Kommentar */
       text?: string | null;
     };
+    restorable: false;
   };
   'task-group': {
     filter: {
@@ -5499,6 +5583,7 @@ export interface Resources {
       /** Kürzel */
       short?: string | null;
     };
+    restorable: true;
   };
   'tax-user': {
     filter: {
@@ -5516,7 +5601,7 @@ export interface Resources {
       /** Vorname */
       first_name?: string | null;
       /** Typ Des Nutzers */
-      kind?: number | null;
+      kind?: number | string | null;
       /** Nachname */
       last_name?: string | null;
       /** Soll Die Passwortänderung Erfordert Sein? */
@@ -5528,12 +5613,13 @@ export interface Resources {
       /** Vorname */
       first_name?: string | null;
       /** Typ Des Nutzers */
-      kind?: number | null;
+      kind?: number | string | null;
       /** Nachname */
       last_name?: string | null;
       /** Soll Die Passwortänderung Erfordert Sein? */
       require_password_change?: boolean | null;
     };
+    restorable: false;
   };
   topic: {
     filter: {
@@ -5566,6 +5652,7 @@ export interface Resources {
     };
     create: {};
     update: {};
+    restorable: false;
   };
   'update-highlight': {
     filter: {
@@ -5587,6 +5674,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   'update-highlight-entry': {
     filter: {
@@ -5625,6 +5713,7 @@ export interface Resources {
     };
     create: never;
     update: never;
+    restorable: true;
   };
   voting: {
     filter: {
@@ -5676,12 +5765,12 @@ export interface Resources {
     };
     create: {
       /** Freigabeoptionen */
-      access?: number | null;
+      access?: number | string | null;
       /** Adminsichtbarkeit */
-      admin_visibility?: number | null;
+      admin_visibility?: number | string | null;
       /** Enthaltungen Erlauben */
       allow_abstentions?: boolean | null;
-      allowed_member_groups?: Array<number> | null;
+      allowed_member_groups?: Array<number | string> | null;
       /** Bereits Abgestimmte E-Mail Adressen */
       already_voted_emails?: string | null;
       /** Beschreibung */
@@ -5689,7 +5778,7 @@ export interface Resources {
       /** Endzeitpunkt */
       end?: string | null;
       /** Mitgliedersichtbarkeit */
-      member_visibility?: number | null;
+      member_visibility?: number | string | null;
       name?: string | null;
       /** Startzeitpunkt */
       start?: string | null;
@@ -5698,16 +5787,16 @@ export interface Resources {
       /** Teilnehmer */
       voted_participants_ids?: string | null;
       /** Abstimmungsmodus */
-      voting_mode?: number | null;
+      voting_mode?: number | string | null;
     };
     update: {
       /** Freigabeoptionen */
-      access?: number | null;
+      access?: number | string | null;
       /** Adminsichtbarkeit */
-      admin_visibility?: number | null;
+      admin_visibility?: number | string | null;
       /** Enthaltungen Erlauben */
       allow_abstentions?: boolean | null;
-      allowed_member_groups?: Array<number> | null;
+      allowed_member_groups?: Array<number | string> | null;
       /** Bereits Abgestimmte E-Mail Adressen */
       already_voted_emails?: string | null;
       /** Beschreibung */
@@ -5715,7 +5804,7 @@ export interface Resources {
       /** Endzeitpunkt */
       end?: string | null;
       /** Mitgliedersichtbarkeit */
-      member_visibility?: number | null;
+      member_visibility?: number | string | null;
       name?: string | null;
       /** Startzeitpunkt */
       start?: string | null;
@@ -5724,8 +5813,9 @@ export interface Resources {
       /** Teilnehmer */
       voted_participants_ids?: string | null;
       /** Abstimmungsmodus */
-      voting_mode?: number | null;
+      voting_mode?: number | string | null;
     };
+    restorable: true;
   };
   'voting-question': {
     filter: {
@@ -5754,11 +5844,11 @@ export interface Resources {
       /** Antwortmöglichkeiten */
       answer_options?: string | null;
       /** Position */
-      order?: number | null;
+      order?: number | string | null;
       /** Name Der Frage */
       question?: string | null;
       /** Anzahl Der Stimmen */
-      votes?: number | null;
+      votes?: number | string | null;
     };
     update: {
       /** Erlaube Eigene Antworten */
@@ -5766,12 +5856,13 @@ export interface Resources {
       /** Antwortmöglichkeiten */
       answer_options?: string | null;
       /** Position */
-      order?: number | null;
+      order?: number | string | null;
       /** Name Der Frage */
       question?: string | null;
       /** Anzahl Der Stimmen */
-      votes?: number | null;
+      votes?: number | string | null;
     };
+    restorable: true;
   };
   website: {
     filter: {
@@ -5803,5 +5894,174 @@ export interface Resources {
       /** Webseitlink */
       website?: string | null;
     };
+    restorable: false;
   };
 }
+
+export const FILTER_NAMES: { readonly [Resource in keyof Resources]: string } = {
+  'accounting-plan': '',
+  'anniversary-mailing': '',
+  'application-form':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne formular_kind formular_kind__ne id__in language ordering public search show_in_select show_own title updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'application-form-element':
+    'application_form application_form__not content created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne default_value delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in kind label ordering position position__ne required search show_own updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'article-object':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in identifier identifier__ne location_name location_name__icontains location_name__ne location_name__not_icontains location_object location_object__isnull location_object__ne name ordering purchase_price purchase_price__gt purchase_price__lt search selling_price selling_price__gt selling_price__lt updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'bank-account':
+    'account_holder bank_name bic bookings created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne iban id__in import_saldo__gte import_saldo__lte last_imported_date__gte last_imported_date__lte name ordering search startsaldo__gte startsaldo__lte updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'billing-account':
+    'accounting_plan__isnull id__in name number__gte number__lte ordering search show_own_billing_accounts skr skr__in',
+  'blog-article':
+    'author author__contains category category__in created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne date date__gte date__lte id__in ordering search slug title__contains updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'blog-category':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in name name__contains ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  booking:
+    'amount bank_account bank_account__name billing_account billing_account__isnull billing_account__not billing_id billing_id__in billing_id__isnull blocked booking_project booking_project__isnull booking_project__not booking_project_assignment booking_project_assignment_ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter date date__gt date__lt delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in import_date import_date__gt import_date__lt ordering payment_difference payment_difference__gte payment_difference__lte payment_difference__ne receiver receiver__ne related_invoice related_invoice__isnull search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'booking-project':
+    'budget__gt budget__lt completed created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in name ordering search short updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  calendar:
+    'allowed_groups calendar_import_url calendar_import_url__isnull calendar_import_url__ne color color__not created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in name name__not ordering search short short__not updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'chairman-level': '',
+  'chairman-note':
+    'author created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in ordering parent parent__isnull search text updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'chairman-tutorial': '',
+  changelog:
+    'app created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne date date__gt date__gte date__lt date__lte description__contains id__in online ordering product product__in product__isnull search title title__contains updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'chat-settings': '',
+  'community-function-feedback': '',
+  'contact-details':
+    'change_requests__field_name change_requests__field_name__ne change_requests__isnull company_name contact_details_groups contact_details_groups__ne country created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter date_of_birth_unset delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne family_name first_name has_copy has_copy_in_org has_copy_in_org__not has_left id__in is_application is_blocked is_chairman is_company is_copy is_referenced_by_member latitude like_search longitude member member__in_wastebasket member__isnull member__module_account member__module_addresses member__module_bookings member__module_events member__module_files member__module_inventory member__module_members member__module_protocols member__module_todo member__module_votings member_groups member_groups__ne ordering participation participation__ne preferred_communication_way primary_email search show_birthdays_between show_reminders updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'contact-details-change-request':
+    'address address__in address__not created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne field_name field_name__in field_value field_value__in id__in ordering requesting_user requesting_user__in requesting_user__not search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'contact-details-custom-field-assignment':
+    'address_object address_object__in address_object__not created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_field custom_field__in custom_field__name custom_field__not delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in ordering search selected_option selected_option__value updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne value value__in value__ne',
+  'contact-details-group':
+    'color created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in name ordering search short updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'contact-details-log':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne creator creator__not custom_filter date date__gte date__lte delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in kind kind__in kind__ne ordering related_address related_address__not search shared updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'custom-field':
+    'collection collection__isnull color created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in kind member_edit member_show name ordering search settings_type settings_type__in updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'custom-field-collection':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in ordering position search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'custom-filter':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in model model__in name ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'custom-tax-rate':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_tax_rate custom_tax_rate__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in ordering org__isnull search show_allowed_to_use tax_name tax_name__ne updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'debit-order':
+    'batch_booking batch_key batch_key__in batch_sequence batch_sequence__gte batch_sequence__lte created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne currency id__in matched_bookings__isnull ordering search show_bookable updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'document-template':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in name name__ne ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'document-template-settings': '',
+  'dosb-sport':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne federation_number id__in ordering search sport_number title updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'email-log':
+    'created_at created_at__gte created_at__lte id__in ordering recipients recipients__ne recipients__related_address recipients__related_address__ne search sender sender__ne status status__ne subject subject__ne user user__ne',
+  'email-recipient':
+    'email_address email_address__ne email_log email_log__ne error_code error_code__ne id__in name name__ne ordering related_address related_address__ne related_invoice related_invoice__ne search',
+  event:
+    'all_day calendar calendar__in calendar__isnull calendar__not canceled contact_details contact_details__not created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne end end__gte end__lte id__in is_protocol is_public is_reservation location_name location_name__icontains location_name__ne location_name__not_icontains location_object location_object__isnull location_object__ne member member__not name needs_cancellation_before_deletion ordering predecessor_events_for reservation_parent_event search show_interval_events show_reminders start start__gte start__lte successor_events_for updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'event-custom-field-assignment':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_field custom_field__in custom_field__name custom_field__not delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne event_object event_object__in event_object__not id__in ordering search selected_option selected_option__value updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne value value__in value__ne',
+  'feature-request':
+    'author__isme category created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering search status updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  feedback: 'author_is_me created_at__gte created_at__lte id__in ordering org_is_mine search',
+  'file-system-path':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in member_groups ordering path related_file_storage search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'former-member-data':
+    'contact_details contact_details__in created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in join_date join_date__gte join_date__isnull join_date__lte ordering resignation_date resignation_date__gte resignation_date__isnull resignation_date__lte resignation_notice_date resignation_notice_date__gte resignation_notice_date__isnull resignation_notice_date__lte resignation_reason resignation_reason__in resignation_reason__isnull resignation_reason__kind resignation_reason__kind__in search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  forum:
+    'created created__gt created__lt description direct_posts_count direct_posts_count__gt direct_posts_count__lt id__in name name__not ordering search slug slug__not type updated updated__gt updated__lt',
+  interval:
+    'allow_bulked_participations end_date end_date__gte end_date__lte event_length_in_minutes event_length_in_minutes__gte event_length_in_minutes__lte event_start_time friday id__in monday ordering repeat_cycle repeat_unit saturday search start_date start_date__gte start_date__lte sunday thursday tuesday wednesday',
+  'inventory-object':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in identifier inventory_object_groups inventory_object_groups__ne lending__state lending_available location_name location_name__icontains location_name__ne location_name__not_icontains location_object location_object__isnull location_object__ne name ordering search show_reminders updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'inventory-object-custom-field-assignment':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_field custom_field__in custom_field__member_show custom_field__name custom_field__not delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in inventory_object inventory_object__in inventory_object__not ordering search selected_option selected_option__value updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne value value__in value__ne',
+  'inventory-object-group':
+    'color created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in name ordering search short updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  invoice:
+    'accnumber accnumber__ne actual_call_state_name actual_call_state_name__ne approved_from_admin approved_from_admin__isnull cancel_invoice cancel_invoice__isnull canceled_invoice__isnull created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter custom_payment_method custom_payment_method__isnull date date__gt date__gte date__lt date__lte date__ne date_it_happend date_it_happend__gt date_it_happend__gte date_it_happend__lt date_it_happend__lte date_it_happend__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne direct_debit_order id__in inv_number__in is_draft is_open_for_booking_filter is_payment_possible is_request is_template kind kind__in kind__ne mode mode__isnull mode__ne offer_status offer_status__in offer_status__ne ordering payed_from_user payed_from_user__isnull payment_difference payment_difference__gt payment_difference__gte payment_difference__lt payment_difference__lte payment_difference__ne receiver ref_number related_address related_address__isnull related_bookings related_bookings__isnull related_bookings__ne search show_bookable total_price total_price__gt total_price__gte total_price__lt total_price__lte updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'invoice-item':
+    'billing_account billing_account__isnull billing_account__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne description id__in ordering quantity__gte quantity__lte related_invoice related_invoice__is_draft related_invoice__is_template related_invoice__ne search tax_name title updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  lending:
+    'borrow_address borrow_address__ne borrow_member borrow_member__not borrowing_date borrowing_date__gte borrowing_date__lte created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne future_return_date id__in ordering parent_inventory_object parent_inventory_object__ne quantity quantity__gt quantity__lt return_date return_date__gte return_date__lte search state state__ne updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  location:
+    'city city__in created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in latitude longitude name ordering search street updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'lsb-sport':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne federation_number id__in ordering search sport_number title updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'mailing-category':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in name ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  member:
+    'application_date application_date__gte application_date__isnull application_date__lte application_kind application_kind__ne application_was_accepted_at application_was_accepted_at__gte application_was_accepted_at__isnull application_was_accepted_at__lte chairman_permission_group chairman_permission_group__ne change_requests__field_name change_requests__field_name__ne contact_details contact_details__country contact_details__in contact_details__preferred_communication_way contact_details__preferred_communication_way__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_field_change_requests__isnull custom_field_name custom_field_value custom_field_value__in custom_field_value__not_in custom_filter delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne email email__ne has_change_requests has_copy has_copy_in_org has_copy_in_org__ne has_left id__in is_application is_blocked is_chairman is_copy is_matrix_searchable join_date join_date__gte join_date__isnull join_date__lte member_groups member_groups__ne member_groups_currently_active membership_number membership_number__in module_account module_addresses module_bookings module_events module_files module_inventory module_members module_protocols module_todo module_votings notification_log ordering participations_per_week_active payment_amount payment_amount__gt payment_amount__lt payment_amount__ne resignation_date resignation_date__gte resignation_date__isnull resignation_date__lte resignation_notice_date resignation_notice_date__gte resignation_notice_date__isnull resignation_notice_date__lte resignation_reason resignation_reason__in resignation_reason__isnull resignation_reason__kind resignation_reason__kind__in search show_only_past_birthdays show_only_upcoming_anniversaries show_only_upcoming_birthdays show_reminders task updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'member-custom-field-assignment':
+    'change_requests__isnull created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_field custom_field__in custom_field__name custom_field__not delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in ordering search selected_option selected_option__value updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne user_object user_object__in user_object__not value value__in value__ne',
+  'member-custom-field-assignment-change-request':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne field_name field_name__in field_value field_value__in id__in ordering requesting_user requesting_user__in requesting_user__not search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne user_custom_field user_custom_field__custom_field user_custom_field__custom_field__in user_custom_field__custom_field__not user_custom_field__in user_custom_field__not user_custom_field__user_object user_custom_field__user_object__in user_custom_field__user_object__not',
+  'member-group':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne has_payment_amount id__in is_matrix_searchable kind name ordering payment_amount payment_amount__gt payment_amount__lt search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'member-group-assignment':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne end end__gte end__lte id__in member_group member_group__in member_group__not ordering payment_active search show_active_groups start start__gte start__lte updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne user_object user_object__in user_object__ne',
+  'news-post':
+    'all_members author author__in author__isnull created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in is_public member_groups member_groups__in ordering search title title__icontains updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'notification-log':
+    'body created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in language_code notification_type notification_type__in ordering search title updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne users users__ne',
+  'oauth-credentials': '',
+  'oauth2-application': '',
+  'oauth2-custom-claim': '',
+  organization: '',
+  'organization-settings': '',
+  'organization-token': '',
+  'page-template':
+    'body_margin_bottom body_margin_bottom__ne body_margin_left body_margin_left__ne body_margin_right body_margin_right__ne body_margin_top body_margin_top__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne footer_margin_bottom footer_margin_bottom__ne footer_margin_left footer_margin_left__ne footer_margin_right footer_margin_right__ne header_margin_left header_margin_left__ne header_margin_right header_margin_right__ne header_margin_top header_margin_top__ne id__in ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  participation:
+    'companion_name companion_name__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne description id__in is_companion is_companion__ne ordering participation_address participation_address__in participation_address__ne participation_event participation_event__in participation_event__ne participation_price_groups__isnull participations_per_week_active price_group price_group__not search state state__in state__ne updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'participation-price-group':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in invoice invoice__isnull invoice__not ordering participation participation__ne participation__participation_address pieces pieces__gt pieces__lt pieces__ne price_group price_group__ne search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  pass: 'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in is_passcreator_pass last_printed_at last_printed_at__gte last_printed_at__isnull last_printed_at__lte member member__in ordering search show_own updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'pass-field':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering search template template__in updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'pass-print-template':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering search type type__in updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'pass-template':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in kind kind__in ordering search template_id__isempty updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'passcreator-integration':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'payment-method':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in link name ordering payment_type search terms_of_payment updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  post: 'content content__not created created__gt created__lt id__in ordering poster poster__not search subject subject__not topic topic__not updated updated__gt updated__lt updates_count updates_count__gt updates_count__lt',
+  'price-group':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne description event event__not id__in name name__ne ordering participationpricegroup__participation participationpricegroup__participation__ne search selling_price selling_price__gt selling_price__lt updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  protocol:
+    'all_day calendar calendar__in calendar__isnull calendar__not canceled contact_details contact_details__not created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne end end__gte end__lte id__in is_protocol is_public is_reservation location_name location_name__icontains location_name__ne location_name__not_icontains location_object location_object__isnull location_object__ne member member__not name needs_cancellation_before_deletion ordering predecessor_events_for reservation_parent_event search show_interval_events show_reminders start start__gte start__lte successor_events_for updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'protocol-element':
+    'comments comments__not created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in open_topic ordering origin__isnull parent parent__isnull parent__not protocol protocol__isnull protocol__not search state tasks tasks__not text updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne visible_for_export',
+  'protocol-element-comment':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in ordering protocol__start__gte protocol__start__lte protocol_element protocol_element__ne search text title updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'protocol-upload':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in is_public_accessible name ordering protocol protocol__not protocol_file__isnull search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'resignation-reason':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in kind kind__in name ordering org__isnull search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'select-option':
+    'actually_removed created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_field custom_field__in custom_field__not delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in max_selections max_selections__isnull order_sequence__isnull ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne value value__in',
+  'smtp-email-setting': '',
+  task: 'assigned_member_groups assigned_member_groups__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne custom_filter delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne description due due__gte due__lte excluded_members excluded_members__ne id__in members members__isnull members__ne name ordering parent_event parent_event__isnull parent_event__ne position position__gt position__lt protocol_element protocol_element__ne public responsible_member search state state__in state__ne task_group task_group__in task_group__isnull task_group__ne updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne use_session_filter',
+  'task-checklist-item':
+    'author author__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne done id__in ordering parent_task parent_task__ne search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'task-comment':
+    'author author__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering parent_task parent_task__ne search text updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'task-group':
+    'color created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne id__in name ordering search short updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'tax-user': 'email first_name id__in kind last_name ordering search',
+  topic:
+    'created created__gt created__lt forum forum__not id__in last_post_on last_post_on__gt last_post_on__lt ordering poster posts_count__gt posts_count__lt search slug slug__not status status__not subject subject__not subscribed type type__not updated updated__gt updated__lt',
+  'update-highlight':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  'update-highlight-entry':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne description__contains id__in link link__contains link__ne mode mode__in mode__ne module module__in module__ne ordering relevant_for_normal_members search title title__contains title__ne type type__in type__ne updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne',
+  voting:
+    'access access__ne allow_abstentions allowed_member_groups allowed_member_groups__ne created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne delete_after_date delete_after_date__gt delete_after_date__gte delete_after_date__lt delete_after_date__lte delete_after_date__ne description description__ne end end__gte end__isnull end__lte has_participated id__in member_visibility member_visibility__ne name name__in name__ne ordering restrict_by_member_groups search start start__gte start__isnull start__lte updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne voting_mode voting_mode__ne',
+  'voting-question':
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in ordering question search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne voting voting__ne',
+  website:
+    'created_at created_at__gt created_at__gte created_at__lt created_at__lte created_at__ne id__in name ordering search updated_at updated_at__gt updated_at__gte updated_at__lt updated_at__lte updated_at__ne website',
+};

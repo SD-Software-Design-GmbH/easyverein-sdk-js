@@ -36,6 +36,31 @@ describe('members', () => {
     expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: 'contact-details/5' });
   });
 
+  it('keeps the contact after a server error, because the member may exist', async () => {
+    const calls = fakeApi(({ path }) =>
+      path === 'member' ? { status: 504, body: {} } : { body: { id: 5 } },
+    );
+
+    await expect(client.members.create({ contact: {}, email_or_user_name: 'erika' })).rejects.toThrow('504');
+
+    expect(calls.some(({ method }) => method === 'DELETE')).toBe(false);
+  });
+
+  it('reports the original error when the contact cannot be removed', async () => {
+    fakeApi(({ path }) =>
+      path === 'contact-details'
+        ? { body: { id: 5 } }
+        : { status: path === 'member' ? 400 : 403, body: 'no' },
+    );
+
+    const error = await client.members
+      .create({ contact: {}, email_or_user_name: 'erika' })
+      .catch((reason) => reason);
+
+    expect(error).toBeInstanceOf(ValidationError);
+    expect(error.message).toContain('contact-details 5 could not be removed');
+  });
+
   it('keeps the contact when it is unknown whether the member was created', async () => {
     const calls = fakeApi(({ path }) => {
       if (path === 'member') throw new TypeError('connection lost');
@@ -102,7 +127,15 @@ describe('members', () => {
       expect(calls).toHaveLength(1);
     });
 
-    it('does not move an end date that is already set', async () => {
+    it('moves an end date only to an earlier day', async () => {
+      const calls = fakeApi(answerWith(assignment('2030-12-31')));
+
+      await client.members.removeFromGroup(7, 9, '2027-01-01');
+
+      expect(calls[1]!.body).toEqual({ end: '2027-01-01' });
+    });
+
+    it('does not move an end date that is already reached', async () => {
       const calls = fakeApi(answerWith(assignment('2020-01-01')));
 
       await client.members.removeFromGroup(7, 9, '2027-01-01');
@@ -169,6 +202,7 @@ describe('invoices', () => {
     [[1.5, 0.33], [1.5, 0.33], '0.99'],
     [[1, 1.005], [1, 0], '1.01'],
     [[3, 0.1], [1, 0.2], '0.50'],
+    [[0.015, 137], [1, 0], '2.06'],
   ])('rounds the total like easyVerein, not every item: %j and %j', async (first, second, expected) => {
     const calls = fakeApi(() => ({ body: { id: 8 } }));
     const items = [first, second].map(([quantity, unitPrice]) => ({
@@ -180,6 +214,18 @@ describe('invoices', () => {
     await client.invoices.create({ ...invoice, items });
 
     expect(calls[0]!.body).toMatchObject({ total_price: expected });
+  });
+
+  it('removes the draft when the PDF is rejected', async () => {
+    const calls = fakeApi(({ method }) =>
+      method === 'PATCH' ? { status: 400, body: {} } : { body: { id: 8 } },
+    );
+
+    await expect(client.invoices.create({ ...invoice, pdf: new Blob(['?']) })).rejects.toThrow(
+      ValidationError,
+    );
+
+    expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: 'invoice/8' });
   });
 
   it('finishes the invoice only after the PDF is attached', async () => {

@@ -5,8 +5,9 @@
   "description": "TypeScript SDK for the easyVerein REST API",
   "license": "MIT",
   "type": "module",
+  "sideEffects": false,
   "engines": {
-    "node": ">=20.3"
+    "node": ">=20.19"
   },
   "exports": {
     ".": {
@@ -14,17 +15,20 @@
       "default": "./dist/index.js"
     }
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "dist"
   ],
   "scripts": {
     "generate": "node scripts/generate-resources.mjs",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "npm run format:check && npm run typecheck && npm test"
+    "check": "npm run format:check && npm run typecheck && npm test",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

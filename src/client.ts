@@ -1,22 +1,31 @@
+import { ApiError } from './errors.js';
 import { toQuery, type FieldSelection } from './fields.js';
-import type { Resources } from './generated/resources.js';
-import { Http, type HttpOptions, type RequestOptions } from './http.js';
+import { FILTER_NAMES, type Resources } from './generated/resources.js';
+import { Http, type ClientOptions, type RequestOptions } from './http.js';
 import { toId, type Reference } from './ids.js';
 import { Invoices } from './invoices.js';
 import { Members } from './members.js';
-import type { EntryOf, Selected } from './select.js';
+import type { EntryOf, FieldsOf, Selected } from './select.js';
 
 const PAGE_SIZE = 100;
 const CHANGES_OVERLAP_MILLISECONDS = 10 * 60 * 1000;
 
 /** The name of an endpoint, for example `member` or `contact-details`. */
 export type ResourceName = keyof Resources & string;
-/** The filters an endpoint knows. Unknown filters are a type error, because the API ignores them silently. */
+/** The endpoints with a wastebasket. */
+export type RestorableResourceName = {
+  [Resource in ResourceName]: Resources[Resource]['restorable'] extends true ? Resource : never;
+}[ResourceName];
+/** The filters of an endpoint. */
 export type Filter<Resource extends ResourceName> = Resources[Resource]['filter'];
+/** The fields for a new entry. */
 export type CreateData<Resource extends ResourceName> = Resources[Resource]['create'];
+/** The fields that can be changed. */
 export type UpdateData<Resource extends ResourceName> = Resources[Resource]['update'];
+/** The fields to load from an endpoint. */
+export type Fields<Resource extends ResourceName> = FieldsOf<EntryOf<Resource>>;
 
-export interface ListOptions<Resource extends ResourceName, Selection extends FieldSelection | undefined> {
+export interface ListOptions<Resource extends ResourceName, Selection> {
   /** Only entries that match all of these filters. */
   filter?: Filter<Resource>;
   /**
@@ -27,9 +36,8 @@ export interface ListOptions<Resource extends ResourceName, Selection extends Fi
   signal?: AbortSignal;
 }
 
-export type Result<Resource extends ResourceName, Selection> = Selection extends FieldSelection
-  ? Selected<EntryOf<Resource>, Selection>
-  : EntryOf<Resource>;
+export type Result<Resource extends ResourceName, Selection> =
+  Selection extends ReadonlyArray<unknown> ? Selected<EntryOf<Resource>, Selection> : EntryOf<Resource>;
 
 interface Page {
   next: string | null;
@@ -55,12 +63,12 @@ export class Client {
   readonly invoices = new Invoices(this);
   readonly #http: Http;
 
-  constructor(options: HttpOptions) {
+  constructor(options: ClientOptions) {
     this.#http = new Http(options);
   }
 
-  /** Loads all entries, over all pages. Use {@link iterate} for very long lists. */
-  async list<Resource extends ResourceName, const Selection extends FieldSelection | undefined = undefined>(
+  /** Loads all entries, over all pages. */
+  async list<Resource extends ResourceName, const Selection extends Fields<Resource> | undefined = undefined>(
     resource: Resource,
     options: ListOptions<Resource, Selection> = {},
   ): Promise<Array<Result<Resource, Selection>>> {
@@ -69,31 +77,39 @@ export class Client {
     return entries;
   }
 
-  /** Loads the entries page by page while you loop over them with `for await`. */
+  /**
+   * Loads the entries page by page while you loop over them with `for await`, for lists that are too long for {@link list}.
+   *
+   * Do not change or delete the entries inside the loop. If they no longer match the filter, the next page starts later
+   * and entries are skipped. Use {@link list} for that.
+   */
   async *iterate<
     Resource extends ResourceName,
-    const Selection extends FieldSelection | undefined = undefined,
+    const Selection extends Fields<Resource> | undefined = undefined,
   >(
     resource: Resource,
     { filter, fields, signal }: ListOptions<Resource, Selection> = {},
   ): AsyncGenerator<Result<Resource, Selection>, void, undefined> {
-    const parameters = { ...filter, limit: PAGE_SIZE, ...(fields && { query: toQuery(fields) }) };
+    checkFilter(resource, filter);
+    const parameters = { ...filter, limit: PAGE_SIZE, ...selectionParameters(fields) };
     let page = (await this.#http.json('GET', resource, { parameters, signal })) as Page;
     for (;;) {
       yield* page.results as Array<Result<Resource, Selection>>;
       if (!page.next) return;
-      page = (await this.#http.json('GET', page.next, { signal })) as Page;
+      const next = await this.#nextPage(page.next, signal);
+      if (!next) return;
+      page = next;
     }
   }
 
   /** Loads one entry. */
-  async get<Resource extends ResourceName, const Selection extends FieldSelection | undefined = undefined>(
+  async get<Resource extends ResourceName, const Selection extends Fields<Resource> | undefined = undefined>(
     resource: Resource,
     entry: Reference,
     { fields }: { fields?: Selection } = {},
   ): Promise<Result<Resource, Selection>> {
-    const parameters = fields && { query: toQuery(fields) };
-    return (await this.#http.json('GET', `${resource}/${toId(entry)}`, { parameters })) as Result<
+    const parameters = selectionParameters(fields);
+    return (await this.#http.json('GET', `${resource}/${toId(entry, resource)}`, { parameters })) as Result<
       Resource,
       Selection
     >;
@@ -113,42 +129,45 @@ export class Client {
     entry: Reference,
     data: UpdateData<Resource>,
   ): Promise<EntryOf<Resource>> {
-    return (await this.#http.json('PATCH', `${resource}/${toId(entry)}`, {
+    return (await this.#http.json('PATCH', `${resource}/${toId(entry, resource)}`, {
       body: data,
     })) as EntryOf<Resource>;
   }
 
-  /** Moves an entry to the wastebasket. */
+  /** Deletes an entry. Where the endpoint has a wastebasket, {@link restore} brings it back. */
   async delete(resource: ResourceName, entry: Reference): Promise<void> {
-    await this.#http.json('DELETE', `${resource}/${toId(entry)}`);
+    await this.#http.send('DELETE', `${resource}/${toId(entry, resource)}`);
   }
 
   /** Brings an entry back from the wastebasket. */
-  async restore(resource: ResourceName, entry: Reference): Promise<void> {
-    await this.#http.json('PATCH', `wastebasket/${resource}/${toId(entry)}`, { body: {} });
+  async restore(resource: RestorableResourceName, entry: Reference): Promise<void> {
+    await this.#http.send('PATCH', `wastebasket/${resource}/${toId(entry, resource)}`, { body: {} });
   }
 
   /**
    * Loads what was created or changed since a point in time. Pass `nextSince` the next time.
    *
-   * Each endpoint is separate: a new address changes `contact-details`, not `member`. Deleted entries are not included.
+   * The runs overlap by ten minutes so that nothing is missed. An entry can therefore come twice, so update what you
+   * already have instead of adding it again. Each endpoint is separate: a new address changes `contact-details`, not
+   * `member`. Deleted entries are not included.
    *
    * @see https://docs.easyverein.com/api/delta-sync
    */
   async changes<
     Resource extends ResourceName,
-    const Selection extends FieldSelection | undefined = undefined,
+    const Selection extends Fields<Resource> | undefined = undefined,
   >(
     resource: Resource,
     since: Date,
     { filter, ...options }: ListOptions<Resource, Selection> = {},
   ): Promise<{ entries: Array<Result<Resource, Selection>>; nextSince: Date }> {
-    const nextSince = new Date(Date.now() - CHANGES_OVERLAP_MILLISECONDS);
+    const started = Date.now();
     const entries = await this.list(resource, {
       ...options,
       filter: { ...filter, updated_at__gte: since } as Filter<Resource>,
     });
-    return { entries, nextSince };
+    const serverTime = started + this.#http.clockOffsetMilliseconds;
+    return { entries, nextSince: new Date(serverTime - CHANGES_OVERLAP_MILLISECONDS) };
   }
 
   /** Uploads a file into a field of an existing entry, for example `profile_picture` of a member. */
@@ -161,13 +180,14 @@ export class Client {
   ): Promise<EntryOf<Resource>> {
     const form = new FormData();
     form.set(field, file, fileName);
-    return (await this.#http.json('PATCH', `${resource}/${toId(entry)}`, {
+    return (await this.#http.json('PATCH', `${resource}/${toId(entry, resource)}`, {
       body: form,
     })) as EntryOf<Resource>;
   }
 
   /** Downloads the file behind a file field, for example `path` of an invoice. */
   async download(url: string): Promise<Blob> {
+    if (!url) throw new TypeError('The entry has no file');
     return (await this.#http.send('GET', url)).blob();
   }
 
@@ -178,6 +198,29 @@ export class Client {
 
   /** The current API key. Differs from the first one after a renewal. */
   getApiKey(): Promise<string> {
-    return this.#http.currentKey();
+    return this.#http.key.current();
   }
+
+  async #nextPage(url: string, signal: AbortSignal | undefined): Promise<Page | undefined> {
+    try {
+      return (await this.#http.json('GET', url, { signal })) as Page;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return undefined;
+      throw error;
+    }
+  }
+}
+
+function checkFilter(resource: ResourceName, filter: object = {}): void {
+  const known = FILTER_NAMES[resource]?.split(' ') ?? [];
+  const unknown = Object.keys(filter).filter((name) => !known.includes(name));
+  if (unknown.length > 0) {
+    throw new TypeError(
+      `${resource} has no filter ${unknown.join(', ')}. The API would ignore it and return all entries.`,
+    );
+  }
+}
+
+function selectionParameters(fields: unknown): { query?: string } {
+  return fields ? { query: toQuery(fields as FieldSelection) } : {};
 }

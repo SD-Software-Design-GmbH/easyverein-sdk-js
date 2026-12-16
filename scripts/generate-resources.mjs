@@ -46,9 +46,13 @@ function typeOf(schema = {}) {
     return schema.properties ? `{ ${properties(schema.properties)} }` : 'Record<string, unknown>';
   }
   return (
-    { string: 'string', boolean: 'boolean', integer: 'number', number: 'number', double: 'number' }[
-      schema.type
-    ] ?? 'unknown'
+    {
+      string: 'string',
+      boolean: 'boolean',
+      integer: 'number | string',
+      number: 'number | string',
+      double: 'number | string',
+    }[schema.type] ?? 'unknown'
   );
 }
 
@@ -86,10 +90,7 @@ function filters(operation) {
       .filter(({ in: location, name }) => location === 'query' && !OWN_PARAMETERS.has(name))
       .map(({ name, schema }) => [name, filterType(name, schema)]),
   );
-  return [...types]
-    .sort(([first], [second]) => (first < second ? -1 : 1))
-    .map(([name, type]) => `${JSON.stringify(name)}?: ${type};`)
-    .join('\n');
+  return [...types].sort(([first], [second]) => (first < second ? -1 : 1));
 }
 
 function body(operation, name, required) {
@@ -115,13 +116,27 @@ export interface Resources {
 ${found
   .map(
     ({ name, list, detail }) => `${JSON.stringify(name)}: {
-      filter: { ${filters(list.get)} };
+      filter: { ${filters(list.get)
+        .map(([filter, type]) => `${JSON.stringify(filter)}?: ${type};`)
+        .join('\n')} };
       create: ${body(list.post, name, REQUIRED_FIELDS[name])};
       update: ${body(detail.patch, name)};
+      restorable: ${Boolean(spec.paths[`${PATH_PREFIX}wastebasket/${name}/{pk}`]?.patch)};
     };`,
   )
   .join('\n')}
 }
+
+export const FILTER_NAMES: { readonly [Resource in keyof Resources]: string } = {
+${found
+  .map(
+    ({ name, list }) =>
+      `${JSON.stringify(name)}: '${filters(list.get)
+        .map(([filter]) => filter)
+        .join(' ')}',`,
+  )
+  .join('\n')}
+};
 `;
 
 const config = await resolveConfig(OUTPUT.pathname);

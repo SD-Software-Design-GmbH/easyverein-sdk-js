@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { ApiKey } from './api-key.js';
 import { toApiError } from './errors.js';
 import type { KeyStore } from './key-store.js';
 
@@ -6,6 +7,7 @@ const HOST = 'https://easyverein.com';
 const API_PATH = '/api/v3.0/';
 const DEFAULT_WAIT_SECONDS = 60;
 const MAX_ATTEMPTS = 5;
+const KEY_EXCHANGE_TIMEOUT_MILLISECONDS = 2 * 60 * 1000;
 
 export type ParameterValue =
   string | number | boolean | Date | null | undefined | ReadonlyArray<string | number>;
@@ -17,7 +19,7 @@ export interface RequestOptions {
   signal?: AbortSignal;
 }
 
-export interface HttpOptions {
+export interface ClientOptions {
   /** A fixed API key. It is never renewed and stops working after 30 days. */
   apiKey?: string;
   /** A place that keeps the API key, for example {@link keyFile}. The client renews the key there. */
@@ -29,29 +31,36 @@ export interface HttpOptions {
 }
 
 export class Http {
-  private key: string | undefined;
-  private renewal: Promise<void> | undefined;
-  private hasWarnedAboutExpiry = false;
-  private readonly keyStore: KeyStore | undefined;
-  private readonly timeoutMilliseconds: number;
-  private readonly warn: (message: string) => void;
+  readonly key: ApiKey;
+  #clockOffsetMilliseconds = 0;
+  readonly #timeoutMilliseconds: number;
 
-  constructor({ apiKey, keyStore, timeoutMilliseconds = 60_000, onWarning = console.warn }: HttpOptions) {
-    if (Boolean(apiKey?.trim()) === Boolean(keyStore)) throw new TypeError('Pass either apiKey or keyStore');
-    this.key = apiKey?.trim();
-    this.keyStore = keyStore;
-    this.timeoutMilliseconds = timeoutMilliseconds;
-    this.warn = onWarning;
+  constructor({ apiKey, keyStore, timeoutMilliseconds = 60_000, onWarning = console.warn }: ClientOptions) {
+    this.#timeoutMilliseconds = timeoutMilliseconds;
+    this.key = new ApiKey({
+      apiKey,
+      keyStore,
+      maximumWaitMilliseconds: timeoutMilliseconds,
+      requestNewKey,
+      warn: onWarning,
+    });
   }
 
-  async currentKey(): Promise<string> {
-    await this.renewal;
-    return (this.key ??= await this.keyStore!.load());
+  get clockOffsetMilliseconds(): number {
+    return this.#clockOffsetMilliseconds;
   }
 
   async json(method: string, path: string, options: RequestOptions = {}): Promise<unknown> {
-    const text = await (await this.send(method, path, options)).text();
-    return text ? JSON.parse(text) : undefined;
+    const response = await this.send(method, path, options);
+    const text = await response.text();
+    if (!text) return undefined;
+    try {
+      return JSON.parse(text);
+    } catch (cause) {
+      throw new Error(`${method} ${new URL(response.url || toUrl(path)).pathname} did not answer with JSON`, {
+        cause,
+      });
+    }
   }
 
   async send(
@@ -61,28 +70,28 @@ export class Http {
   ): Promise<Response> {
     const url = toUrl(path, parameters);
     const isForm = body instanceof FormData;
-    const headers: Record<string, string> =
+    const contentType: Record<string, string> =
       body === undefined || isForm ? {} : { 'Content-Type': 'application/json' };
     const content = body === undefined || isForm ? body : JSON.stringify(body);
-    let key = await this.currentKey();
+    let key = await this.key.current();
 
     for (let attempt = 1; ; attempt++) {
-      const timeout = AbortSignal.timeout(this.timeoutMilliseconds);
+      const timeout = AbortSignal.timeout(this.#timeoutMilliseconds);
       const response = await fetch(url, {
         method,
-        headers: { ...headers, Accept: 'application/json', Authorization: `Bearer ${key}` },
+        headers: { ...contentType, Accept: 'application/json', Authorization: `Bearer ${key}` },
         body: content,
         signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
       });
+      this.#rememberServerTime(response);
 
       if (response.status === 429 && attempt < MAX_ATTEMPTS) {
         await response.body?.cancel();
-        const seconds = Number(response.headers.get('Retry-After')) || DEFAULT_WAIT_SECONDS;
-        await sleep(seconds * 1000, undefined, { signal });
+        await sleep(waitSeconds(response) * 1000, undefined, { signal });
         continue;
       }
       if (response.status === 401 && attempt < MAX_ATTEMPTS) {
-        const newerKey = await this.findNewerKey(key);
+        const newerKey = await this.key.afterRejection(key);
         if (newerKey) {
           key = newerKey;
           await response.body?.cancel();
@@ -90,85 +99,43 @@ export class Http {
         }
       }
       if (!response.ok) {
-        throw toApiError({
-          status: response.status,
-          method,
-          url: url.href,
-          body: await readErrorBody(response),
-        });
+        throw toApiError({ status: response.status, method, url: url.href, body: await readBody(response) });
       }
-      if (response.headers.get('token_refresh_needed') === 'True') await this.handleExpiry(key);
+      if (response.headers.get('token_refresh_needed')?.toLowerCase() === 'true')
+        await this.key.expiresSoon(key);
       return response;
     }
   }
 
-  private async findNewerKey(rejectedKey: string): Promise<string | undefined> {
-    await this.renewal;
-    if (this.key === rejectedKey && this.keyStore) {
-      await this.keyStore
-        .update(async (storedKey) => {
-          this.key = storedKey;
-          return storedKey;
-        })
-        .catch(() => undefined);
-    }
-    return this.key === rejectedKey ? undefined : this.key;
-  }
-
-  private async handleExpiry(usedKey: string): Promise<void> {
-    if (!this.keyStore) {
-      if (!this.hasWarnedAboutExpiry) {
-        this.warn('The API key expires soon. Pass a keyStore instead of apiKey to renew it automatically.');
-      }
-      this.hasWarnedAboutExpiry = true;
-      return;
-    }
-    if (this.key !== usedKey) return;
-    this.renewal ??= this.renew(this.keyStore).finally(() => {
-      this.renewal = undefined;
-    });
-    await this.renewal;
-  }
-
-  private async renew(keyStore: KeyStore): Promise<void> {
-    let isExchanged = false;
-    try {
-      await keyStore.update(async (storedKey) => {
-        if (storedKey === this.key) {
-          const newKey = await this.requestNewKey(storedKey);
-          isExchanged = newKey !== storedKey;
-          this.key = newKey;
-        } else {
-          this.key = storedKey;
-        }
-        return this.key;
-      });
-    } catch (error) {
-      this.warn(
-        isExchanged
-          ? `The API key was renewed, but the new one could not be saved. The old one no longer works. Save the result of getApiKey() before this program ends. ${error}`
-          : `The API key could not be renewed, the next request tries again. ${error}`,
-      );
-    }
-  }
-
-  private async requestNewKey(key: string): Promise<string> {
-    const url = toUrl('refresh-token');
-    const response = await fetch(url, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
-      signal: AbortSignal.timeout(this.timeoutMilliseconds),
-    });
-    const body = await readErrorBody(response);
-    if (!response.ok) throw toApiError({ status: response.status, method: 'GET', url: url.href, body });
-
-    const newKey = (body as { Bearer?: unknown } | undefined)?.Bearer;
-    if (typeof newKey !== 'string' || !newKey) throw new Error('The answer contains no key');
-    return newKey;
+  #rememberServerTime(response: Response): void {
+    const serverTime = Date.parse(response.headers.get('Date') ?? '');
+    if (!Number.isNaN(serverTime)) this.#clockOffsetMilliseconds = serverTime - Date.now();
   }
 }
 
+async function requestNewKey(key: string): Promise<string> {
+  const url = toUrl('refresh-token');
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${key}` },
+    signal: AbortSignal.timeout(KEY_EXCHANGE_TIMEOUT_MILLISECONDS),
+  });
+  const body = await readBody(response);
+  if (!response.ok) throw toApiError({ status: response.status, method: 'GET', url: url.href, body });
+
+  const newKey = (body as { Bearer?: unknown } | undefined)?.Bearer;
+  if (typeof newKey !== 'string') throw new Error('The answer contains no key');
+  return newKey;
+}
+
+function waitSeconds(response: Response): number {
+  const header = response.headers.get('Retry-After');
+  const seconds = Number(header);
+  return header === null || Number.isNaN(seconds) ? DEFAULT_WAIT_SECONDS : seconds;
+}
+
 function toUrl(path: string, parameters: RequestOptions['parameters'] = {}): URL {
-  const url = new URL(path, `${HOST}${API_PATH}`);
+  if (!path) throw new TypeError('The path is empty');
+  const url = new URL(path.replace(/^\/(?!\/|api\/)/, ''), `${HOST}${API_PATH}`);
   if (url.origin !== HOST) throw new TypeError(`The API key is only sent to ${HOST}`);
 
   for (const [name, value] of Object.entries(parameters)) {
@@ -180,7 +147,7 @@ function toUrl(path: string, parameters: RequestOptions['parameters'] = {}): URL
   return url;
 }
 
-async function readErrorBody(response: Response): Promise<unknown> {
+async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
   try {
     return JSON.parse(text);

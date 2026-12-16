@@ -259,7 +259,7 @@ export interface Invoice {
   created_at: string | null;
   creation_date_for_recurring_invoices: unknown;
   custom_payment_method: Link<'payment-method'> | null;
-  date: string;
+  date: string | null;
   date_it_happend: string | null;
   date_sent: string | null;
   delete_after_date: unknown;
@@ -342,7 +342,7 @@ export interface Booking {
   counterpart_bic: string;
   counterpart_iban: string;
   created_at: string;
-  date: string;
+  date: string | null;
   delete_after_date: unknown;
   deleted_by: string;
   description: string;
@@ -358,7 +358,7 @@ export interface Booking {
   updated_at: string;
 }
 
-export interface Event {
+export interface CalendarEvent {
   access: number;
   all_day: boolean;
   allow_multiple_price_groups_per_participation: boolean;
@@ -374,7 +374,7 @@ export interface Event {
   delete_after_date: unknown;
   deleted_by: string;
   description: string;
-  end: string;
+  end: string | null;
   end_participation: unknown;
   highlight_member_pass: boolean;
   ics_link: string;
@@ -417,7 +417,7 @@ export interface Participation {
   is_companion: boolean;
   org: Link<'organization'>;
   parent: Link<'participation'> | null;
-  participation_address: Link<'contact-details'>;
+  participation_address: Link<'contact-details'> | null;
   participation_event: Link<'event'>;
   participation_price_groups: unknown[];
   show_name: boolean;
@@ -472,7 +472,7 @@ export interface Entries {
   invoice: Invoice;
   'invoice-item': InvoiceItem;
   booking: Booking;
-  event: Event;
+  event: CalendarEvent;
   participation: Participation;
   task: Task;
 }

@@ -6,14 +6,14 @@ Mitglieder, Kontakte, Rechnungen und alle anderen Daten aus [easyVerein](https:/
 
 ## Loslegen
 
-Benötigt Node.js 20.3 oder neuer. Das SDK läuft nur auf dem Server, in einer Webseite hätte jeder Besucher Zugriff auf den Schlüssel.
+Benötigt Node.js 20.19 oder neuer, mit TypeScript Version 5 oder neuer und `@types/node`. Das SDK läuft nur auf dem Server, in einer Webseite hätte jeder Besucher Zugriff auf den Schlüssel.
 
 ```bash
 npm install @easyverein/sdk
 ```
 
 1. In easyVerein unter [Einstellungen → API](https://easyverein.com/app/settings/easyVereinApi/) einen eigenen API-Schlüssel für dein Programm erzeugen.
-2. Den Schlüssel in eine Datei schreiben, die nicht im Repository und nicht im Ordner eines Webservers liegt, zum Beispiel `easyverein.key`.
+2. Den Schlüssel in eine Datei schreiben, die nur dein Programm lesen und ändern darf, zum Beispiel `easyverein.key`. Sie gehört nicht ins Repository und nicht in den Ordner eines Webservers.
 3. Loslegen:
 
 ```ts
@@ -33,31 +33,33 @@ for (const member of members) {
 
 ## Was das SDK übernimmt
 
-- **Schlüssel erneuern:** Ein API-Schlüssel gilt 30 Tage. Das SDK erneuert ihn ab Tag 15 und speichert den neuen in der Datei, auch wenn mehrere Programme sie gleichzeitig nutzen.
+- **Schlüssel erneuern:** Ein API-Schlüssel gilt 30 Tage. Das SDK erneuert ihn ab Tag 15 und speichert den neuen in der Datei. Dafür muss dein Programm zwischen Tag 15 und 30 mindestens einmal laufen. Mehrere Programme auf demselben Rechner können die Datei gleichzeitig nutzen.
 - **Alle Seiten laden:** `list` liefert alle Einträge, nicht nur die erste Seite.
-- **Rate Limit:** Bei zu vielen Anfragen wartet das SDK so lange, wie die API vorgibt.
+- **Rate Limit:** Bei zu vielen Anfragen wartet das SDK so lange, wie die API vorgibt, und versucht es bis zu fünfmal.
 - **Fehler:** Jede Fehlerantwort wird zu einem Fehler mit der Meldung der API.
-- **Tippfehler:** Der Editor schlägt Endpunkte, Filter und Felder vor und meldet falsche sofort. Die API ignoriert unbekannte Filter ohne Fehler. Auch leere Filter lehnt das SDK ab, weil die API sonst alle Einträge liefern würde.
+- **Tippfehler:** Der Editor schlägt Endpunkte, Filter und die wichtigsten Felder vor. Unbekannte und leere Filter lehnt das SDK ab, weil die API sie ignorieren und alle Einträge liefern würde.
 
 ## Lesen und ändern
 
-| Aufruf                                                             | Wirkung                                       |
-| ------------------------------------------------------------------ | --------------------------------------------- |
-| `client.list('member', { filter, fields })`                        | alle Einträge laden                           |
-| `client.iterate('member', { filter, fields })`                     | Einträge nach und nach laden, mit `for await` |
-| `client.get('member', id, { fields })`                             | einen Eintrag laden                           |
-| `client.create('task', { name: 'Halle buchen' })`                  | Eintrag anlegen                               |
-| `client.update('member', id, { join_date: '2027-01-01' })`         | einzelne Felder ändern                        |
-| `client.delete('member', id)`                                      | in den Papierkorb legen                       |
-| `client.restore('member', id)`                                     | aus dem Papierkorb zurückholen                |
-| `client.changes('member', since)`                                  | nur laden, was sich geändert hat              |
-| `client.upload('member', id, 'profile_picture', file, 'bild.png')` | Datei hochladen                               |
-| `client.download(invoice.path)`                                    | Datei herunterladen                           |
-| `client.request('GET', 'member/12/additional-info')`               | jede andere Anfrage                           |
+| Aufruf                                                             | Wirkung                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------ |
+| `client.list('member', { filter, fields })`                        | alle Einträge laden                                    |
+| `client.iterate('member', { filter, fields })`                     | sehr lange Listen nach und nach lesen, mit `for await` |
+| `client.get('member', id, { fields })`                             | einen Eintrag laden                                    |
+| `client.create('task', { name: 'Halle buchen' })`                  | Eintrag anlegen                                        |
+| `client.update('member', id, { join_date: '2027-01-01' })`         | einzelne Felder ändern                                 |
+| `client.delete('member', id)`                                      | löschen, bei den meisten Endpunkten in den Papierkorb  |
+| `client.restore('member', id)`                                     | aus dem Papierkorb zurückholen                         |
+| `client.changes('member', since)`                                  | nur laden, was sich geändert hat                       |
+| `client.upload('member', id, 'profile_picture', file, 'bild.png')` | Datei hochladen                                        |
+| `client.download(invoice.path)`                                    | Datei herunterladen                                    |
+| `client.request('GET', 'member/12/additional-info')`               | jede andere Anfrage                                    |
 
 Der erste Wert ist der Name des Endpunkts aus der [API-Referenz](https://docs.easyverein.com/api/reference/). Statt einer ID kannst du auch den Eintrag selbst oder seine URL übergeben.
 
 Mit `fields` legst du fest, was geladen wird. Ein Objekt wählt Felder eines verknüpften Eintrags. Ohne `fields` sind Verknüpfungen nur URLs.
+
+Willst du Einträge ändern oder löschen, lade sie vorher mit `list`. Bei `iterate` verschieben sich sonst die Seiten, und Einträge werden übersprungen.
 
 ## Häufige Aufgaben
 
@@ -81,7 +83,7 @@ await client.invoices.create({
 });
 ```
 
-- **Mitglied anlegen:** Ein Mitglied besteht aus Kontakt und Mitgliedschaft. Lehnt die API das Mitglied ab, entfernt das SDK den Kontakt wieder.
+- **Mitglied anlegen:** Ein Mitglied besteht aus Kontakt und Mitgliedschaft. Lehnt die API das Mitglied ab, legt das SDK den Kontakt in den Papierkorb.
 - **Gruppen und eigene Felder:** Das SDK ändert einen vorhandenen Eintrag oder legt einen neuen an, je nachdem, was schon da ist.
 - **Rechnung:** Das SDK rechnet die Summe aus. Die Rechnung bleibt ein Entwurf, bis du `finalize: true` setzt. Danach lässt sie sich nicht mehr ändern.
 
@@ -101,7 +103,7 @@ try {
 }
 ```
 
-Alle Fehler der API sind ein `ApiError` mit `status`, `body` und `message`. Daneben gibt es `AuthenticationError`, `PermissionError` und `RateLimitError`.
+Alle Fehler der API sind ein `ApiError` mit `status`, `body` und `message`. Daneben gibt es `AuthenticationError`, `PermissionError` und `RateLimitError`. Ist easyVerein nicht erreichbar oder antwortet nicht rechtzeitig, wirft das SDK den Fehler von `fetch`.
 
 ## Schlüssel woanders speichern
 
@@ -125,6 +127,8 @@ Mit `new Client({ apiKey })` wird der Schlüssel nie erneuert. Das passt für ei
 ## Grenzen
 
 - Typen für Antworten gibt es für Mitglieder, Kontakte, Gruppen, eigene Felder, Rechnungen, Buchungen, Termine, Teilnahmen und Aufgaben. Bei anderen Endpunkten sind die Felder `unknown`.
+- Das SDK ist ein ES-Modul. Mit `require` funktioniert es ab Node.js 20.19.
+- `changes` kann einen Eintrag zweimal liefern. Aktualisiere vorhandene Einträge, statt sie neu anzulegen.
 - `changes` meldet keine gelöschten Einträge, siehe [Änderungen abholen](https://docs.easyverein.com/api/delta-sync#geloschte-eintrage).
 
 ## Entwickeln

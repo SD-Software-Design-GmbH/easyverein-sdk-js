@@ -12,7 +12,7 @@ export class Members {
   constructor(private readonly client: Client) {}
 
   /**
-   * Creates the contact and the member. If the member is rejected, the contact is removed again.
+   * Creates the contact and the member. If the API rejects the member, the contact is moved to the wastebasket.
    *
    * With `is_application: true` this creates a membership application.
    */
@@ -21,7 +21,7 @@ export class Members {
     try {
       return await this.client.create('member', { ...member, contact_details: id });
     } catch (error) {
-      if (error instanceof ApiError) await this.client.delete('contact-details', id);
+      if (error instanceof ApiError && error.status < 500) await this.#removeContact(id, error);
       throw error;
     }
   }
@@ -43,8 +43,8 @@ export class Members {
     const assignment = await this.findGroupAssignment(member, group);
     if (!assignment) {
       return this.client.create('member-group-assignment', {
-        user_object: toId(member),
-        member_group: toId(group),
+        user_object: toId(member, 'member'),
+        member_group: toId(group, 'member-group'),
         start,
       });
     }
@@ -55,14 +55,14 @@ export class Members {
     });
   }
 
-  /** Ends the membership in a group. Does nothing if the member is not in the group or already has an end date. */
+  /** Ends the membership in a group. Does nothing if the member is not in the group or leaves it before `end`. */
   async removeFromGroup(
     member: Reference,
     group: Reference,
     end: string,
   ): Promise<MemberGroupAssignment | undefined> {
     const assignment = await this.findGroupAssignment(member, group);
-    return assignment && !assignment.end
+    return assignment && (!assignment.end || assignment.end > end)
       ? this.client.update('member-group-assignment', assignment, { end })
       : assignment;
   }
@@ -73,7 +73,7 @@ export class Members {
     customField: Reference,
     value: string | number | boolean,
   ): Promise<MemberCustomFieldAssignment> {
-    const ids = { user_object: toId(member), custom_field: toId(customField) };
+    const ids = { user_object: toId(member, 'member'), custom_field: toId(customField, 'custom-field') };
     const assignments = await this.client.list('member-custom-field-assignment', { filter: ids });
     const assignment = assignments.find(
       (entry) => toId(entry.user_object) === ids.user_object && toId(entry.custom_field) === ids.custom_field,
@@ -84,11 +84,19 @@ export class Members {
       : this.client.create('member-custom-field-assignment', { ...ids, value: text });
   }
 
+  async #removeContact(id: number, reason: ApiError): Promise<void> {
+    try {
+      await this.client.delete('contact-details', id);
+    } catch {
+      reason.message += ` (contact-details ${id} could not be removed)`;
+    }
+  }
+
   private async findGroupAssignment(
     member: Reference,
     group: Reference,
   ): Promise<MemberGroupAssignment | undefined> {
-    const ids = { user_object: toId(member), member_group: toId(group) };
+    const ids = { user_object: toId(member, 'member'), member_group: toId(group, 'member-group') };
     const assignments = await this.client.list('member-group-assignment', { filter: ids });
     return assignments.find(
       (entry) => toId(entry.user_object) === ids.user_object && toId(entry.member_group) === ids.member_group,

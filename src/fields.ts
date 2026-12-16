@@ -1,3 +1,4 @@
+/** Field names, and for related entries an object with their fields: `['id', { contact_details: ['name'] }]`. */
 export type FieldSelection = ReadonlyArray<string | { readonly [relation: string]: FieldSelection }>;
 
 const FIELD_NAME = /^[a-z][a-z0-9_]*$/i;

@@ -10,7 +10,10 @@
     "noUnusedParameters": true,
     "declaration": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": {
+      "@easyverein/sdk": ["./src/index.ts"]
+    }
   },
   "include": ["src", "test", "examples"]
 }

@@ -1,4 +1,4 @@
-import { chmod, mkdtemp, readdir, readFile, stat, utimes, writeFile } from 'node:fs/promises';
+import { chmod, lstat, mkdtemp, readdir, readFile, stat, symlink, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,6 +26,7 @@ describe('key renewal', () => {
     folder = await mkdtemp(join(tmpdir(), 'sdk-'));
     path = join(folder, 'my.key');
     await writeFile(path, 'old\n');
+    await chmod(path, 0o640);
     validKey = 'old';
     exchanges = 0;
   });
@@ -40,7 +41,7 @@ describe('key renewal', () => {
     expect(calls.map(({ key }) => key)).toEqual(['old', 'old', 'new']);
     expect(await readFile(path, 'utf8')).toBe('new');
     expect(await client.getApiKey()).toBe('new');
-    expect((await stat(path)).mode & 0o777).toBe(0o600);
+    expect((await stat(path)).mode & 0o777).toBe(0o640);
     expect(await readdir(folder)).toEqual(['my.key']);
   });
 
@@ -128,6 +129,112 @@ describe('key renewal', () => {
     expect(await client.getApiKey()).toBe('new');
     expect(onWarning).toHaveBeenCalledWith(expect.stringMatching(/could not be saved.*the database is gone/));
     expect(onWarning.mock.calls.flat().join()).not.toContain('"new"');
+  });
+
+  it('saves the new key with the next request when saving failed once', async () => {
+    fakeApi(answer);
+    let stored = 'old';
+    let failures = 1;
+    const keyStore = {
+      load: async () => stored,
+      update: async (exchange: (key: string) => Promise<string>) => {
+        const key = await exchange(stored);
+        if (failures-- > 0) throw new Error('the database is gone');
+        stored = key;
+      },
+    };
+    const client = new Client({ keyStore, onWarning: vi.fn() });
+
+    await client.list('member');
+    expect(stored).toBe('old');
+    await client.list('member');
+
+    expect(stored).toBe('new');
+    expect(exchanges).toBe(1);
+  });
+
+  it('never gives up an unsaved key because of a rejected request', async () => {
+    let rejectOnce = false;
+    fakeApi(async (call) => {
+      if (rejectOnce && call.path === 'task') return { status: 401, body: {} };
+      return answer(call);
+    });
+    const keyStore = {
+      load: async () => 'old',
+      update: async (exchange: (key: string) => Promise<string>) => {
+        await exchange('old');
+        throw new Error('the database is gone');
+      },
+    };
+    const client = new Client({ keyStore, onWarning: vi.fn() });
+    await client.list('member');
+    rejectOnce = true;
+
+    await expect(client.list('task')).rejects.toThrow(AuthenticationError);
+
+    expect(await client.getApiKey()).toBe('new');
+  });
+
+  it('finds the new key when a program crashed before replacing the file', async () => {
+    fakeApi(answer);
+    validKey = 'new';
+    await writeFile(`${path}.tmp`, 'new');
+
+    await expect(new Client({ keyStore: keyFile(path) }).list('member')).resolves.toEqual([]);
+
+    expect(await readFile(path, 'utf8')).toBe('new');
+    expect(await readdir(folder)).toEqual(['my.key']);
+  });
+
+  it('finds a renewed key without write access', async () => {
+    fakeApi(answer);
+    const client = new Client({ keyStore: keyFile(path) });
+    await client.getApiKey();
+    validKey = 'new';
+    await writeFile(path, 'new');
+    await chmod(folder, 0o500);
+
+    await expect(client.list('member')).resolves.toEqual([]);
+
+    await chmod(folder, 0o700);
+  });
+
+  it('updates the file behind a symbolic link', async () => {
+    fakeApi(answer);
+    const link = join(folder, 'link.key');
+    await symlink(path, link);
+
+    await new Client({ keyStore: keyFile(link) }).list('member');
+
+    expect(await readFile(path, 'utf8')).toBe('new');
+    expect((await lstat(link)).isSymbolicLink()).toBe(true);
+  });
+
+  it('does not shorten the exchange to the timeout of requests', async () => {
+    fakeApi(answer);
+
+    await new Client({ keyStore: keyFile(path), timeoutMilliseconds: 10 }).list('member');
+    await vi.waitFor(async () => expect(await readFile(path, 'utf8')).toBe('new'));
+
+    expect(exchanges).toBe(1);
+  });
+
+  it('does not hold back an answer when the key store hangs', async () => {
+    fakeApi(answer);
+    const keyStore = { load: async () => 'old', update: () => new Promise<void>(() => {}) };
+
+    await expect(new Client({ keyStore, timeoutMilliseconds: 50 }).list('member')).resolves.toEqual([]);
+  });
+
+  it('never shows a malformed key in an error', async () => {
+    const calls = fakeApi(answer);
+    await writeFile(path, 'secret\nnote');
+
+    const error = await new Client({ keyStore: keyFile(path) }).list('member').catch((reason) => reason);
+
+    expect(error.message).toContain('line breaks');
+    expect(String(error.stack)).not.toContain('secret');
+    expect(calls).toHaveLength(0);
   });
 
   it('never renews a fixed key, but warns once', async () => {

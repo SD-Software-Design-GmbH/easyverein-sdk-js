@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ApiError, Client, NotFoundError, RateLimitError, toId, ValidationError } from '../src/index.js';
 import { fakeApi, page } from './fake-api.js';
 
@@ -49,6 +49,34 @@ describe('requests', () => {
       expect(calls).toHaveLength(0);
     },
   );
+
+  it('refuses a filter that the endpoint does not know', async () => {
+    const calls = fakeApi(() => page([]));
+    const filter: object = { email_or_user_name: 'erika' };
+
+    await expect(client.list('member', { filter })).rejects.toThrow(
+      'member has no filter email_or_user_name',
+    );
+    expect(calls).toHaveLength(0);
+  });
+
+  it('ends when the last page disappears while loading', async () => {
+    fakeApi((_, index) =>
+      index === 0 ? page([{ id: 1 }], `${URL_PREFIX}member?page=2`) : { status: 404, body: {} },
+    );
+
+    await expect(client.list('member')).resolves.toEqual([{ id: 1 }]);
+    await expect(client.get('member', 1)).rejects.toThrow(NotFoundError);
+  });
+
+  it('explains an entry without a file and an answer that is not JSON', async () => {
+    vi.stubGlobal('fetch', async () => new Response('<html>'));
+
+    await expect(client.download('')).rejects.toThrow('has no file');
+    await expect(client.request('GET', '/member')).rejects.toThrow(
+      '/api/v3.0/member did not answer with JSON',
+    );
+  });
 
   it('sends the key only to easyVerein', async () => {
     const calls = fakeApi(() => page([], 'https://example.org/api/v3.0/member?page=2'));
@@ -119,6 +147,11 @@ describe('errors', () => {
 });
 
 describe('toId', () => {
+  it('refuses the URL of another endpoint', () => {
+    expect(toId(`${URL_PREFIX}member/12`, 'member')).toBe(12);
+    expect(() => toId(`${URL_PREFIX}member/12`, 'contact-details')).toThrow('entry of member');
+  });
+
   it.each([[12], ['12'], [`${URL_PREFIX}member/12`], [`${URL_PREFIX}member/12/`], [{ id: 12 }]])(
     'reads %j',
     (value) => {
