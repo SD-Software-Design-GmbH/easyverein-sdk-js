@@ -1,14 +1,27 @@
 import { open, readFile, rename, rm, stat } from 'node:fs/promises';
 import { setTimeout as sleep } from 'node:timers/promises';
 
+/** Keeps the API key between two runs of a program. Implement it to store the key in a database. */
 export interface KeyStore {
+  /** Returns the stored key. */
   load(): Promise<string>;
+  /**
+   * Replaces the stored key with the result of `exchange`.
+   *
+   * Only one program may do this at a time, so lock the key first. Check that you can write before you call
+   * `exchange`, and save its result right away: the old key stops working as soon as `exchange` returns a new one.
+   */
   update(exchange: (currentKey: string) => Promise<string>): Promise<void>;
 }
 
 const STALE_LOCK_MILLISECONDS = 2 * 60 * 1000;
 const LOCK_RETRY_MILLISECONDS = 200;
 
+/**
+ * Keeps the API key in a file that contains nothing else. Several programs can share the file.
+ *
+ * Do not put it into a folder that a web server delivers.
+ */
 export function keyFile(path: string): KeyStore {
   const load = async () => {
     const key = (await readFile(path, 'utf8')).trim();

@@ -1,0 +1,141 @@
+# easyVerein SDK für TypeScript und JavaScript
+
+Mitglieder, Kontakte, Rechnungen und alle anderen Daten aus [easyVerein](https://easyverein.com) im eigenen Programm lesen und ändern, ohne sich um API-Schlüssel, Seiten und Rate Limits zu kümmern.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+## Loslegen
+
+Benötigt Node.js 20.3 oder neuer. Das SDK läuft nur auf dem Server, in einer Webseite hätte jeder Besucher Zugriff auf den Schlüssel.
+
+```bash
+npm install @easyverein/sdk
+```
+
+1. In easyVerein unter [Einstellungen → API](https://easyverein.com/app/settings/easyVereinApi/) einen eigenen API-Schlüssel für dein Programm erzeugen.
+2. Den Schlüssel in eine Datei schreiben, die nicht im Repository und nicht im Ordner eines Webservers liegt, zum Beispiel `easyverein.key`.
+3. Loslegen:
+
+```ts
+import { Client, keyFile } from '@easyverein/sdk';
+
+const client = new Client({ keyStore: keyFile('easyverein.key') });
+
+const members = await client.list('member', {
+  filter: { is_application: false, has_left: false },
+  fields: ['membership_number', { contact_details: ['name', 'primary_email'] }],
+});
+
+for (const member of members) {
+  console.log(member.membership_number, member.contact_details.name);
+}
+```
+
+## Was das SDK übernimmt
+
+- **Schlüssel erneuern:** Ein API-Schlüssel gilt 30 Tage. Das SDK erneuert ihn ab Tag 15 und speichert den neuen in der Datei, auch wenn mehrere Programme sie gleichzeitig nutzen.
+- **Alle Seiten laden:** `list` liefert alle Einträge, nicht nur die erste Seite.
+- **Rate Limit:** Bei zu vielen Anfragen wartet das SDK so lange, wie die API vorgibt.
+- **Fehler:** Jede Fehlerantwort wird zu einem Fehler mit der Meldung der API.
+- **Tippfehler:** Der Editor schlägt Endpunkte, Filter und Felder vor und meldet falsche sofort. Die API ignoriert unbekannte Filter ohne Fehler. Auch leere Filter lehnt das SDK ab, weil die API sonst alle Einträge liefern würde.
+
+## Lesen und ändern
+
+| Aufruf                                                             | Wirkung                                       |
+| ------------------------------------------------------------------ | --------------------------------------------- |
+| `client.list('member', { filter, fields })`                        | alle Einträge laden                           |
+| `client.iterate('member', { filter, fields })`                     | Einträge nach und nach laden, mit `for await` |
+| `client.get('member', id, { fields })`                             | einen Eintrag laden                           |
+| `client.create('task', { name: 'Halle buchen' })`                  | Eintrag anlegen                               |
+| `client.update('member', id, { join_date: '2027-01-01' })`         | einzelne Felder ändern                        |
+| `client.delete('member', id)`                                      | in den Papierkorb legen                       |
+| `client.restore('member', id)`                                     | aus dem Papierkorb zurückholen                |
+| `client.changes('member', since)`                                  | nur laden, was sich geändert hat              |
+| `client.upload('member', id, 'profile_picture', file, 'bild.png')` | Datei hochladen                               |
+| `client.download(invoice.path)`                                    | Datei herunterladen                           |
+| `client.request('GET', 'member/12/additional-info')`               | jede andere Anfrage                           |
+
+Der erste Wert ist der Name des Endpunkts aus der [API-Referenz](https://docs.easyverein.com/api/reference/). Statt einer ID kannst du auch den Eintrag selbst oder seine URL übergeben.
+
+Mit `fields` legst du fest, was geladen wird. Ein Objekt wählt Felder eines verknüpften Eintrags. Ohne `fields` sind Verknüpfungen nur URLs.
+
+## Häufige Aufgaben
+
+```ts
+const member = await client.members.create({
+  contact: { first_name: 'Erika', family_name: 'Mustermann', private_email: 'erika@example.org' },
+  email_or_user_name: 'erika@example.org',
+});
+
+await client.members.acceptApplication(applicationId);
+await client.members.addToGroup(member, groupId, '2027-01-01');
+await client.members.removeFromGroup(member, groupId, '2027-12-31');
+await client.members.setCustomField(member, customFieldId, 'XL');
+
+await client.invoices.create({
+  kind: 'revenue',
+  contact: contactId,
+  description: 'Mitgliedsbeitrag 2027',
+  items: [{ title: 'Mitgliedsbeitrag', quantity: 1, unitPrice: 60 }],
+  pdf: await openAsBlob('rechnung.pdf'),
+});
+```
+
+- **Mitglied anlegen:** Ein Mitglied besteht aus Kontakt und Mitgliedschaft. Lehnt die API das Mitglied ab, entfernt das SDK den Kontakt wieder.
+- **Gruppen und eigene Felder:** Das SDK ändert einen vorhandenen Eintrag oder legt einen neuen an, je nachdem, was schon da ist.
+- **Rechnung:** Das SDK rechnet die Summe aus. Die Rechnung bleibt ein Entwurf, bis du `finalize: true` setzt. Danach lässt sie sich nicht mehr ändern.
+
+Fertige Programme zum Ausprobieren liegen in [`examples`](examples).
+
+## Fehler behandeln
+
+```ts
+import { NotFoundError, ValidationError } from '@easyverein/sdk';
+
+try {
+  await client.update('member', id, { join_date: 'morgen' });
+} catch (error) {
+  if (error instanceof ValidationError) console.error(error.fieldErrors);
+  else if (error instanceof NotFoundError) console.error('Dieses Mitglied gibt es nicht');
+  else throw error;
+}
+```
+
+Alle Fehler der API sind ein `ApiError` mit `status`, `body` und `message`. Daneben gibt es `AuthenticationError`, `PermissionError` und `RateLimitError`.
+
+## Schlüssel woanders speichern
+
+Läuft dein Programm auf mehreren Servern, gehört der Schlüssel in eine Datenbank. Dafür gibst du statt `keyFile` ein eigenes Objekt an:
+
+```ts
+const keyStore = {
+  load: () => readKey(),
+  update: (exchange) =>
+    database.transaction(async (transaction) => {
+      const key = await transaction.readKeyForUpdate();
+      await transaction.saveKey(await exchange(key));
+    }),
+};
+```
+
+Wichtig ist die Sperre beim Lesen: Nur ein Programm darf den Schlüssel gleichzeitig erneuern, der alte ist danach sofort ungültig.
+
+Mit `new Client({ apiKey })` wird der Schlüssel nie erneuert. Das passt für einmalige Skripte.
+
+## Grenzen
+
+- Typen für Antworten gibt es für Mitglieder, Kontakte, Gruppen, eigene Felder, Rechnungen, Buchungen, Termine, Teilnahmen und Aufgaben. Bei anderen Endpunkten sind die Felder `unknown`.
+- `changes` meldet keine gelöschten Einträge, siehe [Änderungen abholen](https://docs.easyverein.com/api/delta-sync#geloschte-eintrage).
+
+## Entwickeln
+
+```bash
+npm ci
+npm run check
+```
+
+`npm run generate` erzeugt die Typen für Filter und Eingaben neu aus der [OpenAPI-Beschreibung](https://easyverein.com/api/v3.0/openapi.json).
+
+---
+
+[easyVerein](https://easyverein.com) ist ein Produkt der [SD Software-Design GmbH](https://software-design.de) · [MIT-Lizenz](LICENSE)

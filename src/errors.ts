@@ -1,3 +1,5 @@
+const GENERAL = '';
+
 export interface ApiErrorDetails {
   status: number;
   method: string;
@@ -5,6 +7,7 @@ export interface ApiErrorDetails {
   body: unknown;
 }
 
+/** An error response of the API. `message` contains what the API answered. */
 export class ApiError extends Error {
   readonly status: number;
   readonly method: string;
@@ -21,17 +24,24 @@ export class ApiError extends Error {
   }
 }
 
+/** The API key is wrong or has expired. */
 export class AuthenticationError extends ApiError {}
+/** The API key lacks the rights for this. */
 export class PermissionError extends ApiError {}
+/** The entry does not exist or is in the wastebasket. */
 export class NotFoundError extends ApiError {}
+/** There were still too many requests after waiting several times. */
 export class RateLimitError extends ApiError {}
 
+/** The API rejected the data. */
 export class ValidationError extends ApiError {
+  /** The messages per field, for example `{ name: ['...'] }`. */
   readonly fieldErrors: Record<string, string[]>;
 
   constructor(details: ApiErrorDetails) {
     super(details);
-    this.fieldErrors = readFieldErrors(details.body);
+    const { [GENERAL]: _general, ...fieldErrors } = readMessages(details.body);
+    this.fieldErrors = fieldErrors;
   }
 }
 
@@ -47,7 +57,7 @@ export function toApiError(details: ApiErrorDetails): ApiError {
   return new (ERROR_TYPES[details.status] ?? ApiError)(details);
 }
 
-export function readFieldErrors(body: unknown): Record<string, string[]> {
+function readMessages(body: unknown): Record<string, string[]> {
   const errors: Record<string, string[]> = {};
   const visit = (value: unknown, path: string): void => {
     if (value === null || value === undefined) return;
@@ -56,7 +66,7 @@ export function readFieldErrors(body: unknown): Record<string, string[]> {
     } else if (typeof value === 'object') {
       for (const [key, nested] of Object.entries(value)) visit(nested, path ? `${path}.${key}` : key);
     } else {
-      (errors[path] ??= []).push(String(value));
+      (errors[path || GENERAL] ??= []).push(String(value).replace(/^\['(.*)'\]$/, '$1'));
     }
   };
   visit(body, '');
@@ -65,8 +75,8 @@ export function readFieldErrors(body: unknown): Record<string, string[]> {
 
 function describe(body: unknown): string {
   if (body === undefined || body === null || body === '') return '';
-  const errors = Object.entries(readFieldErrors(body)).map(
-    ([field, messages]) => `${field && field !== 'detail' ? `${field}: ` : ''}${messages.join(' ')}`,
+  const errors = Object.entries(readMessages(body)).map(
+    ([field, messages]) => `${[GENERAL, 'detail'].includes(field) ? '' : `${field}: `}${messages.join(' ')}`,
   );
   return `: ${errors.join('; ').slice(0, 500)}`;
 }

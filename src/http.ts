@@ -11,15 +11,20 @@ export type ParameterValue =
   string | number | boolean | Date | null | undefined | ReadonlyArray<string | number>;
 
 export interface RequestOptions {
+  /** Query parameters. An empty value is an error, because the API would ignore the filter. */
   parameters?: Readonly<Record<string, ParameterValue>>;
   body?: unknown;
   signal?: AbortSignal;
 }
 
 export interface HttpOptions {
+  /** A fixed API key. It is never renewed and stops working after 30 days. */
   apiKey?: string;
+  /** A place that keeps the API key, for example {@link keyFile}. The client renews the key there. */
   keyStore?: KeyStore;
+  /** How long a request may take. Defaults to 60 seconds. */
   timeoutMilliseconds?: number;
+  /** Receives warnings about the API key. Defaults to `console.warn`. */
   onWarning?: (message: string) => void;
 }
 

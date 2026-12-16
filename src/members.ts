@@ -4,12 +4,18 @@ import { ApiError } from './errors.js';
 import { toId, type Reference } from './ids.js';
 
 export interface NewMember extends Omit<CreateData<'member'>, 'contact_details'> {
+  /** Name, address and email of the member. */
   contact: CreateData<'contact-details'>;
 }
 
 export class Members {
   constructor(private readonly client: Client) {}
 
+  /**
+   * Creates the contact and the member. If the member is rejected, the contact is removed again.
+   *
+   * With `is_application: true` this creates a membership application.
+   */
   async create({ contact, ...member }: NewMember): Promise<Member> {
     const { id } = await this.client.create('contact-details', contact);
     try {
@@ -20,6 +26,7 @@ export class Members {
     }
   }
 
+  /** Accepts a membership application. easyVerein then assigns the next free membership number. */
   acceptApplication(member: Reference, joinDate?: string): Promise<Member> {
     return this.client.update('member', member, {
       is_application: false,
@@ -27,6 +34,11 @@ export class Members {
     });
   }
 
+  /**
+   * Adds a member to a group. Dates have the format `YYYY-MM-DD`.
+   *
+   * A member who is already in the group stays in it, one who has left it joins again.
+   */
   async addToGroup(member: Reference, group: Reference, start: string): Promise<MemberGroupAssignment> {
     const assignment = await this.findGroupAssignment(member, group);
     if (!assignment) {
@@ -36,20 +48,26 @@ export class Members {
         start,
       });
     }
-    return assignment.end
-      ? this.client.update('member-group-assignment', assignment, { start, end: null })
-      : assignment;
+    if (!assignment.end) return assignment;
+    return this.client.update('member-group-assignment', assignment, {
+      end: null,
+      ...(assignment.end <= today() && { start }),
+    });
   }
 
+  /** Ends the membership in a group. Does nothing if the member is not in the group or already has an end date. */
   async removeFromGroup(
     member: Reference,
     group: Reference,
     end: string,
   ): Promise<MemberGroupAssignment | undefined> {
     const assignment = await this.findGroupAssignment(member, group);
-    return assignment && this.client.update('member-group-assignment', assignment, { end });
+    return assignment && !assignment.end
+      ? this.client.update('member-group-assignment', assignment, { end })
+      : assignment;
   }
 
+  /** Sets the value of a custom field, whether the member already has one or not. Dates are `YYYY-MM-DD`. */
   async setCustomField(
     member: Reference,
     customField: Reference,
@@ -76,4 +94,8 @@ export class Members {
       (entry) => toId(entry.user_object) === ids.user_object && toId(entry.member_group) === ids.member_group,
     );
   }
+}
+
+function today(): string {
+  return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
 }
