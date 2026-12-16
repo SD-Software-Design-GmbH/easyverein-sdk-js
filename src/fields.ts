@@ -1,6 +1,6 @@
 export type FieldSelection = ReadonlyArray<string | { readonly [relation: string]: FieldSelection }>;
 
-const FIELD_NAME = /^-?[a-z][a-z0-9_]*$/i;
+const FIELD_NAME = /^[a-z][a-z0-9_]*$/i;
 
 export function toQuery(selection: FieldSelection): string {
   if (selection.length === 0) throw new TypeError('The field selection is empty');
