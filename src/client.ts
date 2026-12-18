@@ -3,12 +3,45 @@ import { toQuery, type FieldSelection } from './fields.js';
 import { FILTER_NAMES, type Resources } from './generated/resources.js';
 import { Http, type ClientOptions, type RequestOptions } from './http.js';
 import { toId, type Reference } from './ids.js';
+import { ChangeRequests } from './change-requests.js';
 import { Invoices } from './invoices.js';
 import { Members } from './members.js';
+import { Passes } from './passes.js';
 import type { EntryOf, FieldsOf, Selected } from './select.js';
 
 const PAGE_SIZE = 100;
 const CHANGES_OVERLAP_MILLISECONDS = 10 * 60 * 1000;
+const BULK_SIZE = 100;
+const BULK_RESOURCES = [
+  'member',
+  'contact-details',
+  'invoice',
+  'event',
+  'booking',
+  'lending',
+  'participation',
+  'participation-price-group',
+  'application-form-element',
+  'member-group-assignment',
+  'member-custom-field-assignment',
+  'contact-details-custom-field-assignment',
+  'event-custom-field-assignment',
+  'inventory-object-custom-field-assignment',
+  'select-option',
+] as const;
+
+/** The endpoints with `bulk-create` and `bulk-update`. */
+export type BulkResourceName = (typeof BULK_RESOURCES)[number];
+
+/** The result for one entry of a bulk request, in the order of the entries. */
+export interface BulkResult<Entry> {
+  /** `201` or `200` if it worked, otherwise the status of the error, for example `400`. */
+  status: number;
+  /** What the API answered for this entry: the error messages if it failed. */
+  data: unknown;
+  /** The entry that was sent. */
+  entry: Entry;
+}
 
 /** The name of an endpoint, for example `member` or `contact-details`. */
 export type ResourceName = keyof Resources & string;
@@ -61,6 +94,10 @@ export class Client {
   readonly members = new Members(this);
   /** Common tasks around invoices. */
   readonly invoices = new Invoices(this);
+  /** Change requests of members for bank details and custom fields. */
+  readonly changeRequests = new ChangeRequests(this);
+  /** Checks wallet passes of members. */
+  readonly passes = new Passes(this);
   readonly #http: Http;
 
   constructor(options: ClientOptions) {
@@ -182,6 +219,63 @@ export class Client {
     return { entries, nextSince: new Date(serverTime - CHANGES_OVERLAP_MILLISECONDS) };
   }
 
+  /**
+   * Loads what was moved to the wastebasket since a point in time. Pass `nextSince` the next time.
+   *
+   * Entries deleted for good no longer appear anywhere. To find those, compare all ids, see the documentation.
+   *
+   * @see https://docs.easyverein.com/api/delta-sync#geloschte-eintrage
+   */
+  async deleted(
+    resource: RestorableResourceName,
+    since: Date,
+  ): Promise<{ entries: Array<{ id: number; [field: string]: unknown }>; nextSince: Date }> {
+    const started = Date.now();
+    const entries: Array<{ id: number; [field: string]: unknown }> = [];
+    let page = (await this.#http.json('GET', `wastebasket/${resource}/`, {
+      parameters: { updated_at__gte: since, limit: PAGE_SIZE },
+    })) as Page;
+    for (;;) {
+      entries.push(...(page.results as typeof entries));
+      if (!page.next) break;
+      const next = await this.#nextPage(page.next, undefined);
+      if (!next) break;
+      page = next;
+    }
+    const serverTime = started + this.#http.clockOffsetMilliseconds;
+    return { entries, nextSince: new Date(serverTime - CHANGES_OVERLAP_MILLISECONDS) };
+  }
+
+  /**
+   * Creates many entries with few requests, 100 per request. Each request counts once for the rate limit.
+   *
+   * The API does not create all or nothing: check `status` of each result, failed entries are not created.
+   */
+  async bulkCreate<Resource extends BulkResourceName>(
+    resource: Resource,
+    entries: ReadonlyArray<CreateData<Resource>>,
+  ): Promise<Array<BulkResult<CreateData<Resource>>>> {
+    return this.#bulk('POST', resource, 'bulk-create', entries);
+  }
+
+  /** Changes many entries with few requests, like {@link bulkCreate}. Every entry needs its `id`. */
+  async bulkUpdate<Resource extends BulkResourceName>(
+    resource: Resource,
+    entries: ReadonlyArray<UpdateData<Resource> & { id: number }>,
+  ): Promise<Array<BulkResult<UpdateData<Resource> & { id: number }>>> {
+    if (entries.some((entry) => !entry.id)) throw new TypeError('Every entry needs its id');
+    return this.#bulk('PATCH', resource, 'bulk-update', entries);
+  }
+
+  /** Loads the member the token belongs to. Only works with a user token, not with an API key. */
+  async me<const Selection extends Fields<'member'> | undefined = undefined>({
+    fields,
+  }: { fields?: Selection } = {}): Promise<Result<'member', Selection>> {
+    return (await this.#http.json('GET', 'member/me', {
+      parameters: selectionParameters(fields),
+    })) as Result<'member', Selection>;
+  }
+
   /** Uploads a file into a field of an existing entry, for example `profile_picture` of a member. */
   async upload<Resource extends ResourceName>(
     resource: Resource,
@@ -211,6 +305,37 @@ export class Client {
   /** The current API key. Differs from the first one after a renewal. */
   getApiKey(): Promise<string> {
     return this.#http.key.current();
+  }
+
+  async #bulk<Entry>(
+    method: 'POST' | 'PATCH',
+    resource: BulkResourceName,
+    action: string,
+    entries: ReadonlyArray<Entry>,
+  ): Promise<Array<BulkResult<Entry>>> {
+    if (!(BULK_RESOURCES as readonly string[]).includes(resource)) {
+      throw new TypeError(`${resource} has no bulk requests`);
+    }
+    const results: Array<BulkResult<Entry>> = [];
+    for (let start = 0; start < entries.length; start += BULK_SIZE) {
+      const chunk = entries.slice(start, start + BULK_SIZE);
+      let answer: unknown;
+      try {
+        answer = await this.#http.json(method, `${resource}/${action}`, { body: { entries: chunk } });
+      } catch (error) {
+        if (!(error instanceof ApiError && Array.isArray(error.body) && error.body.length === chunk.length)) {
+          throw error;
+        }
+        answer = error.body;
+      }
+      if (!Array.isArray(answer) || answer.length !== chunk.length) {
+        throw new Error(`${resource}/${action} did not answer with one result per entry`);
+      }
+      answer.forEach((result: { status?: unknown; data?: unknown }, index) => {
+        results.push({ status: Number(result?.status), data: result?.data, entry: chunk[index]! });
+      });
+    }
+    return results;
   }
 
   async #nextPage(url: string, signal: AbortSignal | undefined): Promise<Page | undefined> {

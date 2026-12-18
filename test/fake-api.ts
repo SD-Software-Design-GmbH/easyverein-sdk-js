@@ -22,7 +22,7 @@ export function fakeApi(answer: (call: Call, index: number) => Answer | Promise<
       method: init.method ?? 'GET',
       path: url.pathname.replace('/api/v3.0/', ''),
       parameters: Object.fromEntries(url.searchParams),
-      key: headers.get('Authorization')!.replace('Bearer ', ''),
+      key: (headers.get('Authorization') ?? '').replace('Bearer ', ''),
       body: typeof init.body === 'string' ? JSON.parse(init.body) : init.body,
     };
     calls.push(call);

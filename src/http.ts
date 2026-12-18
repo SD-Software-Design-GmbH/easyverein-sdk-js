@@ -133,7 +133,7 @@ function waitSeconds(response: Response): number {
   return header === null || Number.isNaN(seconds) ? DEFAULT_WAIT_SECONDS : seconds;
 }
 
-function toUrl(path: string, parameters: RequestOptions['parameters'] = {}): URL {
+export function toUrl(path: string, parameters: RequestOptions['parameters'] = {}): URL {
   if (!path) throw new TypeError('The path is empty');
   const url = new URL(path.replace(/^\/(?!\/|api\/)/, ''), `${HOST}${API_PATH}`);
   if (url.origin !== HOST) throw new TypeError(`The API key is only sent to ${HOST}`);
@@ -147,7 +147,7 @@ function toUrl(path: string, parameters: RequestOptions['parameters'] = {}): URL
   return url;
 }
 
-async function readBody(response: Response): Promise<unknown> {
+export async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
   try {
     return JSON.parse(text);

@@ -1,5 +1,7 @@
 export {
   Client,
+  type BulkResourceName,
+  type BulkResult,
   type Fields,
   type RestorableResourceName,
   type CreateData,
@@ -18,3 +20,6 @@ export { keyFile, type KeyStore } from './key-store.js';
 export type { EntryOf, FieldsOf, Link, Selected } from './select.js';
 export type { InvoiceItemData, NewInvoice } from './invoices.js';
 export type { NewMember } from './members.js';
+export { ChangeRequests, type ChangeRequest, type ChangeRequestResource } from './change-requests.js';
+export { Passes, verifyPass, type PassVerification } from './passes.js';
+export { getUserToken, TwoFactorRequiredError, type UserTokenOptions } from './user-token.js';

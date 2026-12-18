@@ -52,6 +52,9 @@ for (const member of members) {
 | `client.delete('member', id)`                                      | löschen, bei den meisten Endpunkten in den Papierkorb  |
 | `client.restore('member', id)`                                     | aus dem Papierkorb zurückholen                         |
 | `client.changes('member', since)`                                  | nur laden, was sich geändert hat                       |
+| `client.deleted('member', since)`                                  | nur laden, was in den Papierkorb kam                   |
+| `client.bulkCreate('contact-details', entries)`                    | viele Einträge mit wenigen Anfragen anlegen            |
+| `client.bulkUpdate('member', entries)`                             | viele Einträge mit wenigen Anfragen ändern             |
 | `client.upload('member', id, 'profile_picture', file, 'bild.png')` | Datei hochladen                                        |
 | `client.download(invoice.path)`                                    | Datei herunterladen                                    |
 | `client.request('GET', 'member/12/additional-info')`               | jede andere Anfrage                                    |
@@ -89,6 +92,52 @@ await client.invoices.create({
 - **Rechnung:** Das SDK rechnet die Summe aus. Die Rechnung bleibt ein Entwurf, bis du `finalize: true` setzt. Danach lässt sie sich nicht mehr ändern.
 
 Fertige Programme zum Ausprobieren liegen in [`examples`](examples).
+
+### Massenoperationen
+
+`bulkCreate` und `bulkUpdate` schicken 100 Einträge je Anfrage. Die API legt nicht alles oder nichts an: Jedes Ergebnis hat einen eigenen `status`, gescheiterte Einträge fehlen.
+
+```ts
+const results = await client.bulkCreate('member-group-assignment', entries);
+const failed = results.filter(({ status }) => status >= 400);
+```
+
+### Änderungsanfragen
+
+Mitglieder beantragen Änderungen an Bankdaten und manchen eigenen Feldern. Admins nehmen sie an oder lehnen sie ab:
+
+```ts
+for (const request of await client.changeRequests.list()) {
+  if (request.field_name === 'iban') await client.changeRequests.accept(request);
+}
+```
+
+### Mitgliedsausweise prüfen
+
+Steht im Ausweis-Template `qr_code_content_type` auf `3`, enthält der QR-Code einen Prüf-Link. Gib einfach weiter, was der Scanner gelesen hat:
+
+```ts
+const { valid, card } = await client.passes.verify(scannedText);
+```
+
+Ohne API-Schlüssel, etwa an einem öffentlichen Einlass, geht das mit `verifyPass(scannedText)`. Admins des Vereins bekommen mit `client.passes.verify` zusätzlich den Ausweis mit dem Mitglied.
+
+## Anmelden als Mitglied
+
+Arbeitet dein Programm für eine Person, zum Beispiel eine App, meldet sie sich mit ihren Zugangsdaten an. Das Programm darf dann genau das, was die Person in easyVerein darf:
+
+```ts
+import { getUserToken, TwoFactorRequiredError } from '@easyverein/sdk';
+
+try {
+  token = await getUserToken({ club: 'TSV1', username: 'max@example.org', password });
+} catch (error) {
+  if (!(error instanceof TwoFactorRequiredError)) throw error;
+  token = await getUserToken({ club: 'TSV1', username: 'max@example.org', password, twoFactorCode });
+}
+```
+
+Speichere nur das Token, nie das Passwort, zum Beispiel mit `keyFile`. Es wird wie ein API-Schlüssel erneuert. `client.me()` liefert dann das eigene Mitglied.
 
 ## Fehler behandeln
 
@@ -130,7 +179,7 @@ Mit `new Client({ apiKey })` wird der Schlüssel nie erneuert. Das passt für ei
 - Die Typen der Antworten stammen aus der OpenAPI-Beschreibung von easyVerein. Bei Mitgliedern, Kontakten, Gruppen, eigenen Feldern, Rechnungen, Buchungen, Terminen, Teilnahmen und Aufgaben weiß der Editor zusätzlich, auf welchen Eintrag eine Verknüpfung zeigt, und schlägt dessen Felder vor.
 - Das SDK ist ein ES-Modul. Mit `require` funktioniert es ab Node.js 20.19.
 - `changes` kann einen Eintrag zweimal liefern. Aktualisiere vorhandene Einträge, statt sie neu anzulegen.
-- `changes` meldet keine gelöschten Einträge, siehe [Änderungen abholen](https://docs.easyverein.com/api/delta-sync#geloschte-eintrage).
+- `changes` meldet keine gelöschten Einträge, dafür gibt es `deleted`. Endgültig gelöschte Einträge findet nur ein Abgleich aller IDs, siehe [Änderungen abholen](https://docs.easyverein.com/api/delta-sync#geloschte-eintrage).
 
 ## Entwickeln
 
