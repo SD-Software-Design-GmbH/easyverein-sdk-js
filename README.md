@@ -190,6 +190,8 @@ npm run check
 
 `npm run generate` erzeugt die Typen für Filter, Eingaben und Antworten neu aus der [OpenAPI-Beschreibung](https://easyverein.com/api/v3.0/openapi.json). Eine GitHub Action macht das jeden Montag und schreibt die Änderungen der API in den [Changelog](CHANGELOG.md). Sind alle Prüfungen grün, landet das direkt auf `main`, sonst als Pull Request.
 
+Zum Veröffentlichen die Version in `package.json` erhöhen, auf `main` committen und den passenden Tag pushen, zum Beispiel `v1.0.1`. Die Action prüft alles noch einmal und veröffentlicht das Paket auf npm.
+
 ---
 
 [easyVerein](https://easyverein.com) ist ein Produkt der [SD Software-Design GmbH](https://software-design.de) · [MIT-Lizenz](LICENSE)
