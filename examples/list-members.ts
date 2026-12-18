@@ -1,4 +1,4 @@
-import { Client, keyFile } from '@easyverein/sdk';
+import { Client, keyFile } from 'easyverein';
 
 const client = new Client({ keyStore: keyFile('easyverein.key') });
 

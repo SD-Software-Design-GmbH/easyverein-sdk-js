@@ -9,7 +9,7 @@ Mitglieder, Kontakte, Rechnungen und alle anderen Daten aus [easyVerein](https:/
 Benötigt Node.js 20.19 oder neuer, mit TypeScript Version 5 oder neuer und `@types/node`. Das SDK läuft nur auf dem Server, in einer Webseite hätte jeder Besucher Zugriff auf den Schlüssel.
 
 ```bash
-npm install @easyverein/sdk
+npm install easyverein
 ```
 
 1. In easyVerein unter [Einstellungen → API](https://easyverein.com/app/settings/easyVereinApi/) einen eigenen API-Schlüssel für dein Programm erzeugen.
@@ -17,7 +17,7 @@ npm install @easyverein/sdk
 3. Loslegen:
 
 ```ts
-import { Client, keyFile } from '@easyverein/sdk';
+import { Client, keyFile } from 'easyverein';
 
 const client = new Client({ keyStore: keyFile('easyverein.key') });
 
@@ -127,7 +127,7 @@ Ohne API-Schlüssel, etwa an einem öffentlichen Einlass, geht das mit `verifyPa
 Arbeitet dein Programm für eine Person, zum Beispiel eine App, meldet sie sich mit ihren Zugangsdaten an. Das Programm darf dann genau das, was die Person in easyVerein darf:
 
 ```ts
-import { getUserToken, TwoFactorRequiredError } from '@easyverein/sdk';
+import { getUserToken, TwoFactorRequiredError } from 'easyverein';
 
 try {
   token = await getUserToken({ club: 'TSV1', username: 'max@example.org', password });
@@ -142,7 +142,7 @@ Speichere nur das Token, nie das Passwort, zum Beispiel mit `keyFile`. Es wird w
 ## Fehler behandeln
 
 ```ts
-import { NotFoundError, ValidationError } from '@easyverein/sdk';
+import { NotFoundError, ValidationError } from 'easyverein';
 
 try {
   await client.update('member', id, { join_date: 'morgen' });

@@ -1,9 +1,23 @@
 {
-  "name": "@easyverein/sdk",
-  "version": "0.1.0",
+  "name": "easyverein",
+  "version": "1.0.0",
   "private": true,
   "description": "TypeScript SDK for the easyVerein REST API",
   "license": "MIT",
+  "keywords": [
+    "easyverein",
+    "verein",
+    "api",
+    "sdk"
+  ],
+  "homepage": "https://github.com/SD-Software-Design-GmbH/easyverein-sdk-js#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SD-Software-Design-GmbH/easyverein-sdk-js.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SD-Software-Design-GmbH/easyverein-sdk-js/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "engines": {

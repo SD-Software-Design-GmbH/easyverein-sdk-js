@@ -12,7 +12,7 @@
     "skipLibCheck": true,
     "types": ["node"],
     "paths": {
-      "@easyverein/sdk": ["./src/index.ts"]
+      "easyverein": ["./src/index.ts"]
     }
   },
   "include": ["src", "test", "examples"]

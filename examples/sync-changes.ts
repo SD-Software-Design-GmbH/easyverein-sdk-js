@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { Client, keyFile } from '@easyverein/sdk';
+import { Client, keyFile } from 'easyverein';
 
 const STATE_FILE = 'last-sync.txt';
 
