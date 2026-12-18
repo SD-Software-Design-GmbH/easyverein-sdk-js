@@ -45,6 +45,7 @@ for (const member of members) {
 | ------------------------------------------------------------------ | ------------------------------------------------------ |
 | `client.list('member', { filter, fields })`                        | alle Einträge laden                                    |
 | `client.iterate('member', { filter, fields })`                     | sehr lange Listen nach und nach lesen, mit `for await` |
+| `client.count('member', { filter })`                               | zählen, ohne die Einträge zu laden                     |
 | `client.get('member', id, { fields })`                             | einen Eintrag laden                                    |
 | `client.create('task', { name: 'Halle buchen' })`                  | Eintrag anlegen                                        |
 | `client.update('member', id, { join_date: '2027-01-01' })`         | einzelne Felder ändern                                 |

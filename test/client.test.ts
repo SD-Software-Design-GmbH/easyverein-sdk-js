@@ -27,6 +27,29 @@ describe('requests', () => {
     expect(calls[1]!.parameters).toEqual({ page: '2' });
   });
 
+  it('counts without loading the entries', async () => {
+    const calls = fakeApi(() => ({ body: { count: 42, next: null, results: [{ id: 1 }] } }));
+
+    await expect(client.count('member', { filter: { is_application: true } })).resolves.toBe(42);
+    expect(calls[0]!.parameters).toEqual({
+      is_application: 'true',
+      limit: '1',
+      show_count: 'true',
+      query: '{id}',
+    });
+  });
+
+  it('refuses to count with a filter the endpoint does not know, and without a count', async () => {
+    const calls = fakeApi(() => page([]));
+    const filter: object = { email_or_user_name: 'erika' };
+
+    await expect(client.count('member', { filter })).rejects.toThrow(
+      'member has no filter email_or_user_name',
+    );
+    expect(calls).toHaveLength(0);
+    await expect(client.count('member')).rejects.toThrow('member does not report a count');
+  });
+
   it('stops loading pages when the loop ends', async () => {
     const calls = fakeApi(() => page([{ id: 1 }], `${URL_PREFIX}member?page=2`));
 

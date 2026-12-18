@@ -102,6 +102,18 @@ export class Client {
     }
   }
 
+  /** Counts the entries that match the filter, without loading them. */
+  async count<Resource extends ResourceName>(
+    resource: Resource,
+    { filter, signal }: Pick<ListOptions<Resource, undefined>, 'filter' | 'signal'> = {},
+  ): Promise<number> {
+    checkFilter(resource, filter);
+    const parameters = { ...filter, limit: 1, show_count: true, query: '{id}' };
+    const answer = (await this.#http.json('GET', resource, { parameters, signal })) as { count?: unknown };
+    if (typeof answer.count !== 'number') throw new TypeError(`${resource} does not report a count`);
+    return answer.count;
+  }
+
   /** Loads one entry. */
   async get<Resource extends ResourceName, const Selection extends Fields<Resource> | undefined = undefined>(
     resource: Resource,
