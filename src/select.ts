@@ -1,5 +1,6 @@
 import type { Entries } from './entries.js';
 import type { FieldSelection } from './fields.js';
+import type { Answers } from './generated/resources.js';
 
 declare const target: unique symbol;
 
@@ -9,7 +10,9 @@ export type Link<Resource extends string> = string & { readonly [target]?: Resou
 /** What the API returns for an entry when no fields are selected. */
 export type EntryOf<Resource extends string> = Resource extends keyof Entries
   ? Entries[Resource]
-  : { id: number; [field: string]: unknown };
+  : Resource extends keyof Answers
+    ? Answers[Resource]
+    : { id: number; [field: string]: unknown };
 
 type TargetOf<Value> =
   NonNullable<Value> extends ReadonlyArray<infer Item>

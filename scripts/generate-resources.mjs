@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 
 const SPEC_URL = 'https://easyverein.com/api/v3.0/openapi.json';
@@ -6,10 +7,16 @@ const PATH_PREFIX = '/api/v3.0/';
 const OUTPUT = new URL('../src/generated/resources.ts', import.meta.url);
 const OWN_PARAMETERS = new Set(['limit', 'page', 'query', 'show_count', 'endpoint']);
 const ADDED_FIELDS = {
-  'contact-details-custom-field-assignment': { address_object: { type: 'integer' } },
-  'event-custom-field-assignment': { event_object: { type: 'integer' } },
-  'inventory-object-custom-field-assignment': { inventory_object: { type: 'integer' } },
-  'member-custom-field-assignment': { user_object: { type: 'integer' } },
+  'contact-details-custom-field-assignment': {
+    address_object: { type: 'integer' },
+    value: { type: 'string' },
+  },
+  'event-custom-field-assignment': { event_object: { type: 'integer' }, value: { type: 'string' } },
+  'inventory-object-custom-field-assignment': {
+    inventory_object: { type: 'integer' },
+    value: { type: 'string' },
+  },
+  'member-custom-field-assignment': { user_object: { type: 'integer' }, value: { type: 'string' } },
   'member-group-assignment': { user_object: { type: 'integer' } },
   participation: { participation_event: { type: 'integer' } },
 };
@@ -31,6 +38,17 @@ async function loadSpec(source) {
   return response.json();
 }
 
+let components = {};
+
+function resolve(schema = {}, seen = new Set()) {
+  if (!schema.$ref) return schema;
+  const name = schema.$ref.split('/').pop();
+  if (seen.has(name)) return {};
+  seen.add(name);
+  const { $ref: _, ...rest } = schema;
+  return { ...resolve(components[name], seen), ...rest };
+}
+
 function enumValues(schema) {
   const values = Array.isArray(schema.enum) ? schema.enum : Object.values(schema.enum ?? {});
   return values.length > 0 && values.every((value) => ['string', 'number'].includes(typeof value))
@@ -38,39 +56,53 @@ function enumValues(schema) {
     : null;
 }
 
-function typeOf(schema = {}) {
-  const values = enumValues(schema);
-  if (values) return [...new Set(values)].map((value) => JSON.stringify(value)).join(' | ');
-  if (schema.type === 'array') return `Array<${typeOf(schema.items)}>`;
-  if (schema.type === 'object') {
-    return schema.properties ? `{ ${properties(schema.properties)} }` : 'Record<string, unknown>';
+function typeOf(raw = {}, output = false, depth = 0) {
+  const schema = resolve(raw);
+  if (depth > 4) return 'unknown';
+  const nullable = schema.nullable ? ' | null' : '';
+  const variants = schema.oneOf ?? schema.anyOf;
+  if (variants) {
+    const types = new Set(variants.map((variant) => typeOf(variant, output, depth + 1)));
+    return [...types].join(' | ') + nullable;
   }
+  if (schema.allOf?.length === 1) return typeOf(schema.allOf[0], output, depth + 1) + nullable;
+  const values = enumValues(schema);
+  if (values) return [...new Set(values)].map((value) => JSON.stringify(value)).join(' | ') + nullable;
+  if (schema.type === 'array') return `Array<${typeOf(schema.items, output, depth + 1)}>` + nullable;
+  if (schema.type === 'object' || schema.properties) {
+    return schema.properties
+      ? `{ ${properties(schema.properties, [], output, depth + 1)} }` + nullable
+      : 'Record<string, unknown>' + nullable;
+  }
+  if (output && schema.type === 'string' && schema.format === 'uri') return 'Link<string>' + nullable;
+  const number = output ? 'number' : 'number | string';
   return (
-    {
+    ({
       string: 'string',
       boolean: 'boolean',
-      integer: 'number | string',
-      number: 'number | string',
-      double: 'number | string',
-    }[schema.type] ?? 'unknown'
+      integer: number,
+      number,
+      double: number,
+    }[schema.type] ?? 'unknown') + nullable
   );
 }
 
-function label(name, { summary }) {
-  const repeatsName = summary?.toLowerCase() === name.replaceAll('_', '');
-  return summary && !repeatsName
-    ? `/** ${summary.replaceAll('*/', '').replace(/\s+/g, ' ').trim()} */\n`
-    : '';
+function label(name, schema) {
+  const { title, summary } = resolve(schema);
+  const text = title ?? summary;
+  const repeatsName = text?.toLowerCase().replace(/[\s_]/g, '') === name.replaceAll('_', '');
+  return text && !repeatsName ? `/** ${text.replaceAll('*/', '').replace(/\s+/g, ' ').trim()} */\n` : '';
 }
 
-function properties(schemas, required = []) {
+function properties(schemas, required = [], output = false, depth = 0) {
   return Object.keys(schemas)
     .sort()
-    .map((name) =>
-      required.includes(name)
-        ? `${label(name, schemas[name])}${JSON.stringify(name)}: ${typeOf(schemas[name])};`
-        : `${label(name, schemas[name])}${JSON.stringify(name)}?: ${typeOf(schemas[name])} | null;`,
-    )
+    .map((name) => {
+      const type = typeOf(schemas[name], output, depth);
+      if (output || required.includes(name))
+        return `${label(name, schemas[name])}${JSON.stringify(name)}: ${type};`;
+      return `${label(name, schemas[name])}${JSON.stringify(name)}?: ${type.endsWith(' | null') ? type : `${type} | null`};`;
+    })
     .join('\n');
 }
 
@@ -80,7 +112,7 @@ function filterType(name, schema) {
   if (name.endsWith('__in')) return 'string | ReadonlyArray<string | number>';
   if (name === 'search' || name === 'ordering') return 'string';
   if (schema?.type === 'boolean') return 'boolean';
-  if (schema?.type !== 'array' && enumValues(schema ?? {})) return typeOf(schema);
+  if (schema?.type !== 'array' && enumValues(resolve(schema ?? {}))) return typeOf(schema);
   return schema?.type === 'array' ? 'string | ReadonlyArray<string | number>' : 'string | number';
 }
 
@@ -95,23 +127,41 @@ function filters(operation) {
 
 function body(operation, name, required) {
   if (!operation) return 'never';
-  const schema = operation.requestBody?.content?.['application/json']?.schema;
+  const schema = resolve(operation.requestBody?.content?.['application/json']?.schema);
   if (!schema?.properties) return 'Record<string, unknown>';
-  return `{ ${properties({ ...schema.properties, ...ADDED_FIELDS[name] }, required)} }`;
+  const writable = Object.fromEntries(
+    Object.entries(schema.properties).filter(([, property]) => !resolve(property).readOnly),
+  );
+  return `{ ${properties({ ...writable, ...ADDED_FIELDS[name] }, required)} }`;
+}
+
+function answer(operation) {
+  const schema = resolve(operation?.responses?.['200']?.content?.['application/json']?.schema);
+  if (!schema?.properties) return '{ id: number; [field: string]: unknown }';
+  return `{ ${properties(schema.properties, [], true)} }`;
+}
+
+function detailPath(paths, name, suffix = '') {
+  return ['{id}/', '{id}', '{pk}/', '{pk}']
+    .map((id) => `${PATH_PREFIX}${suffix}${name}/${id}`)
+    .find((path) => paths[path]);
 }
 
 function resources(paths) {
   return Object.keys(paths)
     .filter((path) => /^[a-z0-9-]+\/?$/.test(path.slice(PATH_PREFIX.length)) && paths[path].get)
     .map((path) => ({ name: path.slice(PATH_PREFIX.length).replace('/', ''), list: paths[path] }))
-    .map(({ name, list }) => ({ name, list, detail: paths[`${PATH_PREFIX}${name}/{pk}`] }))
+    .map(({ name, list }) => ({ name, list, detail: paths[detailPath(paths, name)] }))
     .filter(({ detail }) => detail?.get)
     .sort((first, second) => (first.name < second.name ? -1 : 1));
 }
 
 const spec = await loadSpec(process.argv[2]);
+components = spec.components?.schemas ?? {};
 const found = resources(spec.paths);
 const source = `/* Generated by "npm run generate" from ${SPEC_URL}, do not edit. */
+import type { Link } from '../select.js';
+
 export interface Resources {
 ${found
   .map(
@@ -121,10 +171,15 @@ ${found
         .join('\n')} };
       create: ${body(list.post, name, REQUIRED_FIELDS[name])};
       update: ${body(detail.patch, name)};
-      restorable: ${Boolean(spec.paths[`${PATH_PREFIX}wastebasket/${name}/{pk}`]?.patch)};
+      restorable: ${Boolean(spec.paths[detailPath(spec.paths, name, 'wastebasket/')]?.patch)};
     };`,
   )
   .join('\n')}
+}
+
+/** What the API returns for an entry, as described in the OpenAPI document. */
+export interface Answers {
+${found.map(({ name, detail }) => `${JSON.stringify(name)}: ${answer(detail.get)};`).join('\n')}
 }
 
 export const FILTER_NAMES: { readonly [Resource in keyof Resources]: string } = {
@@ -139,6 +194,6 @@ ${found
 };
 `;
 
-const config = await resolveConfig(OUTPUT.pathname);
+const config = await resolveConfig(fileURLToPath(OUTPUT));
 await writeFile(OUTPUT, await format(source, { ...config, parser: 'typescript' }));
 console.log(`${found.length} resources written`);

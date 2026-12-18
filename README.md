@@ -127,7 +127,7 @@ Mit `new Client({ apiKey })` wird der Schlüssel nie erneuert. Das passt für ei
 
 ## Grenzen
 
-- Typen für Antworten gibt es für Mitglieder, Kontakte, Gruppen, eigene Felder, Rechnungen, Buchungen, Termine, Teilnahmen und Aufgaben. Bei anderen Endpunkten sind die Felder `unknown`.
+- Die Typen der Antworten stammen aus der OpenAPI-Beschreibung von easyVerein. Bei Mitgliedern, Kontakten, Gruppen, eigenen Feldern, Rechnungen, Buchungen, Terminen, Teilnahmen und Aufgaben weiß der Editor zusätzlich, auf welchen Eintrag eine Verknüpfung zeigt, und schlägt dessen Felder vor.
 - Das SDK ist ein ES-Modul. Mit `require` funktioniert es ab Node.js 20.19.
 - `changes` kann einen Eintrag zweimal liefern. Aktualisiere vorhandene Einträge, statt sie neu anzulegen.
 - `changes` meldet keine gelöschten Einträge, siehe [Änderungen abholen](https://docs.easyverein.com/api/delta-sync#geloschte-eintrage).
@@ -139,7 +139,7 @@ npm ci
 npm run check
 ```
 
-`npm run generate` erzeugt die Typen für Filter und Eingaben neu aus der [OpenAPI-Beschreibung](https://easyverein.com/api/v3.0/openapi.json).
+`npm run generate` erzeugt die Typen für Filter, Eingaben und Antworten neu aus der [OpenAPI-Beschreibung](https://easyverein.com/api/v3.0/openapi.json).
 
 ---
 

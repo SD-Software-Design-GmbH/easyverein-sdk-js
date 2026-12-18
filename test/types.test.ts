@@ -1,4 +1,6 @@
 import { expectTypeOf, it } from 'vitest';
+import type { Entries } from '../src/entries.js';
+import type { Answers } from '../src/generated/resources.js';
 import type { Client, Link } from '../src/index.js';
 
 declare const client: Client;
@@ -30,8 +32,8 @@ it('keeps relations that can be empty', () => {
   expectTypeOf<NonNullable<Related>['membership_number']>().toEqualTypeOf<string>();
 });
 
-it('allows any field for endpoints without a known answer', () => {
-  const selected = () => client.list('location', { fields: ['id', { calendar: ['name'] }] });
+it('selects fields of related entries for answers from the OpenAPI document', () => {
+  const selected = () => client.list('location', { fields: ['id', { org: ['name'] }] });
 
   expectTypeOf<Awaited<ReturnType<typeof selected>>[number]['id']>().toEqualTypeOf<number>();
 });
@@ -67,4 +69,24 @@ it('rejects unknown resources, filters and fields of the request body', () => {
   };
 
   expectTypeOf(invalid).toBeFunction();
+});
+
+it('knows the same fields as the OpenAPI document for the hand-written answers', () => {
+  type Mismatch = {
+    [Resource in keyof Entries]: [keyof Entries[Resource]] extends [keyof Answers[Resource]]
+      ? [keyof Answers[Resource]] extends [keyof Entries[Resource]]
+        ? never
+        : Exclude<keyof Answers[Resource], keyof Entries[Resource]>
+      : Exclude<keyof Entries[Resource], keyof Answers[Resource]>;
+  }[keyof Entries];
+
+  expectTypeOf<Mismatch>().toEqualTypeOf<never>();
+});
+
+it('types the answers of endpoints from the OpenAPI document', () => {
+  const location = () => client.get('location', 1);
+  type Location = Awaited<ReturnType<typeof location>>;
+
+  expectTypeOf<Location['id']>().toEqualTypeOf<number>();
+  expectTypeOf<Location['name']>().toEqualTypeOf<string>();
 });

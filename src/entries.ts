@@ -392,6 +392,7 @@ export interface CalendarEvent {
   name: string;
   note: string;
   org: Link<'organization'>;
+  own_participation_state: number | null;
   participation_state_information: unknown[];
   participations: Array<Link<'participation'>>;
   price_groups: Array<Link<'participation-price-group'>>;
@@ -443,6 +444,7 @@ export interface Task {
   maximum_assigned_members: unknown;
   members: Array<Link<'member'>>;
   name: string;
+  notification_token: string | null;
   org: Link<'organization'>;
   parent_event: Link<'event'> | null;
   position: string;
