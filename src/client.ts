@@ -33,6 +33,21 @@ const BULK_RESOURCES = [
 /** The endpoints with `bulk-create` and `bulk-update`. */
 export type BulkResourceName = (typeof BULK_RESOURCES)[number];
 
+/** A bulk request stopped. `results` holds the entries that were already processed, in order. */
+export class BulkError<Entry = unknown> extends Error {
+  /** The results of the requests that went through before the error. */
+  readonly results: Array<BulkResult<Entry>>;
+  /** The position of the first entry that was not processed. */
+  readonly failedIndex: number;
+
+  constructor(cause: unknown, results: Array<BulkResult<Entry>>, failedIndex: number) {
+    super(`The bulk request stopped at entry ${failedIndex}: ${String(cause)}`, { cause });
+    this.name = 'BulkError';
+    this.results = results;
+    this.failedIndex = failedIndex;
+  }
+}
+
 /** The result for one entry of a bulk request, in the order of the entries. */
 export interface BulkResult<Entry> {
   /** `201` or `200` if it worked, otherwise the status of the error, for example `400`. */
@@ -230,6 +245,9 @@ export class Client {
     resource: RestorableResourceName,
     since: Date,
   ): Promise<{ entries: Array<{ id: number; [field: string]: unknown }>; nextSince: Date }> {
+    if (!FILTER_NAMES[resource]?.split(' ').includes('updated_at__gte')) {
+      throw new TypeError(`${resource} cannot be filtered by time, so deleted entries cannot be told apart`);
+    }
     const started = Date.now();
     const entries: Array<{ id: number; [field: string]: unknown }> = [];
     let page = (await this.#http.json('GET', `wastebasket/${resource}/`, {
@@ -319,21 +337,21 @@ export class Client {
     const results: Array<BulkResult<Entry>> = [];
     for (let start = 0; start < entries.length; start += BULK_SIZE) {
       const chunk = entries.slice(start, start + BULK_SIZE);
-      let answer: unknown;
       try {
-        answer = await this.#http.json(method, `${resource}/${action}`, { body: { entries: chunk } });
-      } catch (error) {
-        if (!(error instanceof ApiError && Array.isArray(error.body) && error.body.length === chunk.length)) {
-          throw error;
+        let answer: unknown;
+        try {
+          answer = await this.#http.json(method, `${resource}/${action}`, { body: { entries: chunk } });
+        } catch (error) {
+          if (!(error instanceof ApiError && isBulkAnswer(error.body, chunk.length))) throw error;
+          answer = error.body;
         }
-        answer = error.body;
+        if (!isBulkAnswer(answer, chunk.length)) {
+          throw new Error(`${resource}/${action} did not answer with one result per entry`);
+        }
+        answer.forEach(({ status, data }, index) => results.push({ status, data, entry: chunk[index]! }));
+      } catch (error) {
+        throw new BulkError(error, results, start);
       }
-      if (!Array.isArray(answer) || answer.length !== chunk.length) {
-        throw new Error(`${resource}/${action} did not answer with one result per entry`);
-      }
-      answer.forEach((result: { status?: unknown; data?: unknown }, index) => {
-        results.push({ status: Number(result?.status), data: result?.data, entry: chunk[index]! });
-      });
     }
     return results;
   }
@@ -346,6 +364,19 @@ export class Client {
       throw error;
     }
   }
+}
+
+function isBulkAnswer(answer: unknown, length: number): answer is Array<{ status: number; data: unknown }> {
+  return (
+    Array.isArray(answer) &&
+    answer.length === length &&
+    answer.every(
+      (result: unknown) =>
+        typeof result === 'object' &&
+        result !== null &&
+        Number.isInteger((result as { status?: unknown }).status),
+    )
+  );
 }
 
 function checkFilter(resource: ResourceName, filter: object = {}): void {

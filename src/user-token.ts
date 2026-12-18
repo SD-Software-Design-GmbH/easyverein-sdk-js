@@ -10,7 +10,7 @@ export interface UserTokenOptions {
   username: string;
   password: string;
   /** The code from the authenticator app, needed when two-factor sign-in is set up. */
-  twoFactorCode?: string;
+  twoFactorCode?: string | number;
 }
 
 /** The member has two-factor sign-in. Ask for the code and call {@link getUserToken} again with it. */
@@ -39,6 +39,7 @@ export async function getUserToken({
   password,
   twoFactorCode,
 }: UserTokenOptions): Promise<string> {
+  const code = String(twoFactorCode ?? '').trim();
   if (!club.trim() || !username.trim() || !password)
     throw new TypeError('club, username and password are required');
   const url = toUrl('get-token');
@@ -48,8 +49,9 @@ export async function getUserToken({
     body: JSON.stringify({
       username: `${club.trim()}_${username.trim()}`,
       password,
-      ...(twoFactorCode && { two_fa: twoFactorCode.trim() }),
+      ...(code && { two_fa: code }),
     }),
+    redirect: 'error',
     signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
   });
   const body = (await readBody(response)) as {
@@ -57,8 +59,8 @@ export async function getUserToken({
     needs_two_fa?: unknown;
     two_fa_type?: unknown;
   };
-  if (!response.ok) throw toApiError({ status: response.status, method: 'POST', url: url.href, body });
   if (body?.needs_two_fa) throw new TwoFactorRequiredError(body.two_fa_type);
+  if (!response.ok) throw toApiError({ status: response.status, method: 'POST', url: url.href, body });
   if (typeof body?.token !== 'string') throw new Error('The answer contains no token');
   return body.token;
 }

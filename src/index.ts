@@ -1,4 +1,5 @@
 export {
+  BulkError,
   Client,
   type BulkResourceName,
   type BulkResult,

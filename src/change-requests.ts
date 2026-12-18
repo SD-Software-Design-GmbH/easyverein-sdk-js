@@ -21,10 +21,17 @@ export type ChangeRequest = Record<string, unknown> & { id: number; resource: Ch
 export class ChangeRequests {
   constructor(private readonly client: Client) {}
 
-  /** Loads the open change requests for bank details and custom fields, optionally only those since a point in time. */
-  async list({ since }: { since?: Date } = {}): Promise<ChangeRequest[]> {
+  /**
+   * Loads the open change requests for bank details and custom fields.
+   *
+   * `since` keeps only those created since then. `resource` loads only one kind, for admin roles that may see
+   * only contacts or only members.
+   */
+  async list({ since, resource: only }: { since?: Date; resource?: ChangeRequestResource } = {}): Promise<
+    ChangeRequest[]
+  > {
     const lists = await Promise.all(
-      RESOURCES.map(async (resource) => {
+      RESOURCES.filter((resource) => !only || resource === only).map(async (resource) => {
         const entries = await this.client.request<{ results: Array<{ id: number }>; next: string | null }>(
           'GET',
           resource,

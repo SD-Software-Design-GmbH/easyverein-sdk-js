@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
+  ApiError,
   AuthenticationError,
+  BulkError,
   Client,
   getUserToken,
   TwoFactorRequiredError,
@@ -101,9 +107,12 @@ describe('bulk requests', () => {
   it('reports an error of the whole request', async () => {
     fakeApi(() => ({ status: 400, body: { detail: 'kaputt' } }));
 
-    await expect(
-      client.bulkCreate('contact-details', [{ first_name: 'a', family_name: 'b' }]),
-    ).rejects.toThrow(ValidationError);
+    const error = await client
+      .bulkCreate('contact-details', [{ first_name: 'a', family_name: 'b' }])
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(BulkError);
+    expect((error as BulkError).cause).toBeInstanceOf(ValidationError);
+    expect((error as BulkError).failedIndex).toBe(0);
   });
 
   it('refuses endpoints without bulk requests', async () => {
@@ -168,7 +177,7 @@ describe('wallet passes', () => {
     const calls = fakeApi(() => ({ body: answer }));
 
     await expect(client.passes.verify(scan, { fields: ['id', 'member'] })).resolves.toEqual(answer);
-    expect(calls[0]).toMatchObject({ path: `pass/verify/${encodeURIComponent(token)}/`, key: 'key' });
+    expect(calls[0]).toMatchObject({ path: `pass/verify/${token}/`, key: 'key' });
     expect(calls[0]!.parameters).toEqual({ query: '{id,member}' });
   });
 
@@ -188,7 +197,112 @@ describe('wallet passes', () => {
     expect(calls[0]!.key).toBe('');
   });
 
-  it.each(['', 'https://easyverein.com/public/TSV1/passes/', 'a b'])('refuses %j', async (scan) => {
+  it.each([
+    '',
+    'https://easyverein.com/public/TSV1/passes/',
+    'a b',
+    '..',
+    '.',
+    '%2e%2e',
+    'https://x/passes/verify/../',
+    '50%off',
+    '%ff',
+    'https://easyverein.com/public/TSV1/passes/verify/12:abc/extra',
+    'x /passes/verify/12:abc',
+  ])('refuses %j', async (scan) => {
     await expect(verifyPass(scan)).rejects.toThrow('verification link');
+  });
+});
+
+describe('more edge cases', () => {
+  it('keeps the results of finished blocks when a later block fails', async () => {
+    fakeApi((_, index) =>
+      index === 0
+        ? { status: 201, body: Array.from({ length: 100 }, () => ({ status: 201, data: { success: true } })) }
+        : { status: 403, body: { detail: 'Keine Rechte' } },
+    );
+    const entries = Array.from({ length: 150 }, (_, index) => ({
+      first_name: `ZZ ${index}`,
+      family_name: 'Test',
+    }));
+
+    const error = (await client
+      .bulkCreate('contact-details', entries)
+      .catch((caught: unknown) => caught)) as BulkError;
+
+    expect(error).toBeInstanceOf(BulkError);
+    expect(error.results).toHaveLength(100);
+    expect(error.failedIndex).toBe(100);
+  });
+
+  it.each([[['Ungültige Daten']], [[{ status: null }]], [[{}]]])(
+    'does not mistake %j for the results of the entries',
+    async (body) => {
+      fakeApi(() => ({ status: 400, body }));
+
+      const error = await client
+        .bulkCreate('contact-details', [{ first_name: 'a', family_name: 'b' }])
+        .catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(BulkError);
+      expect((error as BulkError).cause).toBeInstanceOf(ApiError);
+    },
+  );
+
+  it('recognizes two-factor sign-in whatever the status', async () => {
+    fakeApi(() => ({ status: 401, body: { needs_two_fa: true, two_fa_type: 'email' } }));
+
+    await expect(getUserToken({ club: 'TSV1', username: 'max', password: 'secret' })).rejects.toBeInstanceOf(
+      TwoFactorRequiredError,
+    );
+  });
+
+  it('sends no empty two-factor code and accepts a number', async () => {
+    const calls = fakeApi(() => ({ body: { token: 'user-token' } }));
+
+    await getUserToken({ club: 'TSV1', username: 'max', password: 'secret', twoFactorCode: '   ' });
+    await getUserToken({ club: 'TSV1', username: 'max', password: 'secret', twoFactorCode: 123456 });
+
+    expect(calls[0]!.body).not.toHaveProperty('two_fa');
+    expect(calls[1]!.body).toMatchObject({ two_fa: '123456' });
+  });
+
+  it('refuses deleted entries of endpoints that cannot be filtered by time', async () => {
+    const calls = fakeApi(() => page([]));
+
+    await expect(client.deleted('interval', new Date())).rejects.toThrow('cannot be filtered by time');
+    expect(calls).toHaveLength(0);
+  });
+
+  it('loads change requests of one kind only', async () => {
+    const calls = fakeApi(() => page([]));
+
+    await client.changeRequests.list({ resource: 'contact-details-change-request' });
+
+    expect(calls.map(({ path }) => path)).toEqual(['contact-details-change-request']);
+  });
+
+  it('hides the token of a pass in errors and refuses answers that are no pass check', async () => {
+    fakeApi(() => ({ status: 500, body: {} }));
+    const error = await client.passes.verify('12:secretsignature').catch((caught: unknown) => caught);
+    expect(String(error)).not.toContain('secretsignature');
+
+    fakeApi(() => ({ body: { results: [] } }));
+    await expect(client.passes.verify('12:abc')).rejects.toThrow('not the result of a pass check');
+  });
+});
+
+describe('API changelog', () => {
+  it('writes the same changelog as the Python SDK for the shared fixture', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'changelog-'));
+    const path = join(folder, 'CHANGELOG.md');
+    writeFileSync(path, readFileSync('test/fixtures/changelog-existing.md'));
+    const run = () =>
+      execFileSync(process.execPath, ['scripts/api-changes.mjs', 'test/fixtures/changelog-spec.json'], {
+        env: { ...process.env, CHANGELOG_PATH: path },
+      }).toString();
+
+    expect(run()).toContain('5 new API changes');
+    expect(readFileSync(path, 'utf8')).toBe(readFileSync('test/fixtures/changelog-expected.md', 'utf8'));
+    expect(run()).toContain('0 new API changes');
   });
 });

@@ -1,15 +1,36 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const SPEC_URL = 'https://easyverein.com/api/v3.0/openapi.json';
-const CHANGELOG = new URL('../CHANGELOG.md', import.meta.url);
-const FIRST_DATE = '2026-12-15';
-const INTRO = `# Changelog
-
-## API changes
-
-Changes of the easyVerein API that concern this SDK, taken from the [API changelog](https://docs.easyverein.com/api/changelog). The types are updated with each of them.
-`;
-const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'" };
+const CHANGELOG = process.env.CHANGELOG_PATH ?? fileURLToPath(new URL('../CHANGELOG.md', import.meta.url));
+const FIRST_DATE = process.env.CHANGELOG_FIRST_DATE ?? '2026-12-15';
+const SECTION = '## API changes';
+const INTRO =
+  'Changes of the easyVerein API, taken from the ' +
+  '[API changelog](https://docs.easyverein.com/api/changelog). The types follow each of them.';
+const TOKEN = /<(\/?)([a-zA-Z0-9]+)([^>]*)>|([^<]+)/g;
+const DATE = /Changes (\d{2})\.(\d{2})\.(\d{4})/;
+const MARK = /^\[(new|breaking)\]\s*/i;
+const BREAKING = /\[breaking\]\s*/gi;
+const ENTITIES = {
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  quot: '"',
+  apos: "'",
+  nbsp: ' ',
+  ndash: '–',
+  mdash: '—',
+  lcub: '{',
+  rcub: '}',
+  auml: 'ä',
+  ouml: 'ö',
+  uuml: 'ü',
+  Auml: 'Ä',
+  Ouml: 'Ö',
+  Uuml: 'Ü',
+  szlig: 'ß',
+};
 
 async function loadSpec(source) {
   if (source) return JSON.parse(readFileSync(source, 'utf8'));
@@ -18,58 +39,118 @@ async function loadSpec(source) {
   return response.json();
 }
 
-function plain(fragment) {
-  return fragment
-    .replace(/\[<span id="(?:new|breaking)">[^<]*<\/span>\]\s*/g, '')
-    .replace(/<\/?code>/g, '`')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, (entity) => ENTITIES[entity])
-    .replace(/\s+/g, ' ')
-    .trim();
+function unescape(text) {
+  return text.replace(/&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z]+);/g, (match, name) => {
+    if (/^#x/i.test(name)) return String.fromCodePoint(parseInt(name.slice(2), 16));
+    if (name.startsWith('#')) return String.fromCodePoint(Number(name.slice(1)));
+    return ENTITIES[name] ?? match;
+  });
 }
 
-function changes(spec) {
-  const known = new Set(
-    Object.keys(spec.paths)
-      .map((path) => /^\/api\/v3\.0\/([a-z0-9-]+)\/?$/.exec(path)?.[1])
-      .filter(Boolean),
-  );
-  const days = {};
-  for (const block of (spec.info?.description ?? '').split('<h2>Changes ').slice(1)) {
-    const date = /^(\d{2})\.(\d{2})\.(\d{4}):<\/h2>/.exec(block);
-    if (!date) continue;
-    const lines = [];
-    for (const [, name, items] of block.matchAll(/<h4>([^<:]+):?<\/h4>\s*<ul>([\s\S]*?)<\/ul>/g)) {
-      const endpoint = name.trim();
-      if (!known.has(endpoint)) continue;
-      for (const [, item] of items.matchAll(/<li>([\s\S]*?)<\/li>/g)) {
-        const mark = item.includes('id="breaking"')
-          ? '**Breaking:** '
-          : item.includes('id="new"')
-            ? '**New:** '
-            : '';
-        lines.push(`- \`${endpoint}\`: ${mark}${plain(item)}`);
-      }
+const clean = (text) => text.replace(/\s+/g, ' ').trim();
+
+function protect(text) {
+  return text
+    .split('`')
+    .map((part, index) => (index % 2 === 0 ? part.replaceAll('<', '&lt;').replaceAll('>', '&gt;') : part))
+    .join('`');
+}
+
+function entries(description) {
+  const found = [];
+  let day = '';
+  let endpoint = '';
+  let newEndpoint = false;
+  let capture = null;
+  let buffer = '';
+  let depth = 0;
+  let endpointDepth = -1;
+  let item = null;
+  for (const [, closing, rawTag, , text] of description.matchAll(TOKEN)) {
+    const tag = (rawTag ?? '').toLowerCase();
+    if (text !== undefined) {
+      if (capture !== null) buffer += unescape(text);
+      else if (item !== null) item.push(unescape(text));
+      continue;
     }
-    if (lines.length > 0) days[`${date[3]}-${date[2]}-${date[1]}`] = lines;
+    if ((tag === 'h2' || tag === 'h4') && !closing) {
+      capture = tag;
+      buffer = '';
+    } else if ((tag === 'h2' || tag === 'h4') && closing && capture === tag) {
+      const heading = clean(buffer);
+      capture = null;
+      if (tag === 'h2') {
+        const match = DATE.exec(heading);
+        day = match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+        endpoint = '';
+      } else {
+        const marked = MARK.exec(heading);
+        newEndpoint = Boolean(marked && marked[1].toLowerCase() === 'new');
+        endpoint = heading.replace(MARK, '').replace(/:$/, '').trim();
+        endpointDepth = depth;
+      }
+    } else if (tag === 'ul') {
+      depth += closing ? -1 : 1;
+    } else if (tag === 'li' && !closing && item === null && endpoint && day && depth === endpointDepth + 1) {
+      item = [];
+    } else if (tag === 'li' && closing && item !== null && depth === endpointDepth + 1) {
+      const value = clean(item.join(''));
+      item = null;
+      if (!value) continue;
+      let mark = '';
+      if (/\[breaking\]/i.test(value)) mark = '**Breaking:** ';
+      else if (MARK.test(value)) mark = '**New:** ';
+      const content = clean(value.replace(MARK, '').replace(BREAKING, ''));
+      const label = newEndpoint ? `\`${endpoint}\` (new endpoint)` : `\`${endpoint}\``;
+      found.push([day, `- ${label}: ${mark}${protect(content)}`]);
+    } else if (tag === 'code' && item !== null) {
+      item.push('`');
+    } else if ((tag === 'br' || tag === 'li' || tag === 'p') && item !== null) {
+      item.push(' ');
+    }
   }
-  return days;
+  return found;
+}
+
+function readSection(text) {
+  const index = text.indexOf(SECTION);
+  const head = (index === -1 ? text : text.slice(0, index)).trimEnd() || '# Changelog';
+  const days = new Map();
+  let current = null;
+  for (const line of index === -1 ? [] : text.slice(index + SECTION.length).split('\n')) {
+    const match = /^### (\d{4}-\d{2}-\d{2})$/.exec(line.trim());
+    if (match) {
+      if (!days.has(match[1])) days.set(match[1], []);
+      current = days.get(match[1]);
+    } else if (current && line.startsWith('- ')) {
+      current.push(line);
+    }
+  }
+  return { head, days };
+}
+
+function update(text, description) {
+  const { head, days } = readSection(text);
+  let added = 0;
+  for (const [day, line] of entries(description)) {
+    if (day < FIRST_DATE) continue;
+    if (!days.has(day)) days.set(day, []);
+    const lines = days.get(day);
+    if (!lines.includes(line)) {
+      lines.push(line);
+      added++;
+    }
+  }
+  const body = [...days.keys()]
+    .sort()
+    .reverse()
+    .map((day) => `### ${day}\n\n${days.get(day).join('\n')}\n`)
+    .join('\n');
+  return { text: `${head}\n\n${SECTION}\n\n${INTRO}\n\n${body}`.trimEnd() + '\n', added };
 }
 
 const spec = await loadSpec(process.argv[2]);
-const existing = existsSync(CHANGELOG) ? readFileSync(CHANGELOG, 'utf8') : INTRO;
-const knownDays = new Set([...existing.matchAll(/^### (\d{4}-\d{2}-\d{2})$/gm)].map(([, day]) => day));
-const newest = [...knownDays].sort().at(-1);
-const newDays = Object.entries(changes(spec))
-  .filter(([day]) => !knownDays.has(day) && day >= FIRST_DATE && (!newest || day > newest))
-  .sort(([first], [second]) => (first < second ? 1 : -1));
-if (newDays.length === 0) {
-  console.log('No new API changes');
-} else {
-  const section = newDays.map(([day, lines]) => `### ${day}\n\n${lines.join('\n')}\n`).join('\n');
-  const index = existing.indexOf('\n### ');
-  const head = index === -1 ? existing : existing.slice(0, index);
-  const tail = index === -1 ? '' : existing.slice(index);
-  writeFileSync(CHANGELOG, `${head.trimEnd()}\n\n${section}${tail}`);
-  console.log(section);
-}
+const existing = existsSync(CHANGELOG) ? readFileSync(CHANGELOG, 'utf8') : '';
+const { text, added } = update(existing, spec.info?.description ?? '');
+if (text !== existing) writeFileSync(CHANGELOG, text);
+console.log(`${added} new API changes`);

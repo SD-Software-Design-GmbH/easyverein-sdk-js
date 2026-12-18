@@ -186,9 +186,11 @@ export const FILTER_NAMES: { readonly [Resource in keyof Resources]: string } = 
 ${found
   .map(
     ({ name, list }) =>
-      `${JSON.stringify(name)}: '${filters(list.get)
-        .map(([filter]) => filter)
-        .join(' ')}',`,
+      `${JSON.stringify(name)}: ${JSON.stringify(
+        filters(list.get)
+          .map(([filter]) => filter)
+          .join(' '),
+      )},`,
   )
   .join('\n')}
 };
