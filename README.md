@@ -188,7 +188,7 @@ npm ci
 npm run check
 ```
 
-`npm run generate` erzeugt die Typen für Filter, Eingaben und Antworten neu aus der [OpenAPI-Beschreibung](https://easyverein.com/api/v3.0/openapi.json).
+`npm run generate` erzeugt die Typen für Filter, Eingaben und Antworten neu aus der [OpenAPI-Beschreibung](https://easyverein.com/api/v3.0/openapi.json). Eine GitHub Action macht das jeden Montag und schreibt die Änderungen der API in den [Changelog](CHANGELOG.md). Sind alle Prüfungen grün, landet das direkt auf `main`, sonst als Pull Request.
 
 ---
 
